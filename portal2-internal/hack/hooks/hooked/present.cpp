@@ -55,18 +55,21 @@ namespace hack::hooks::hooked {
             // The Present hook can fire before the game window is known. Do not
             // initialize ImGui with a null HWND: that silently breaks mouse
             // input and leaves DisplaySize at (0,0), so the menu never shows.
-            HWND hwnd = util::input::win;
-            if (!hwnd || !IsWindow(hwnd)) {
-                D3DDEVICE_CREATION_PARAMETERS creation_parameters{};
-                if (SUCCEEDED(device->GetCreationParameters(&creation_parameters)))
-                    hwnd = creation_parameters.hFocusWindow;
+            // Prefer the device's focus window: util::input::win may still point
+            // at whatever window was foreground when the DLL was injected.
+            HWND hwnd = nullptr;
+            D3DDEVICE_CREATION_PARAMETERS creation_parameters{};
+            if (SUCCEEDED(device->GetCreationParameters(&creation_parameters)))
+                hwnd = creation_parameters.hFocusWindow;
 
-                if (!hwnd || !IsWindow(hwnd))
-                    hwnd = FindWindowA("Valve001", nullptr);
+            if (!hwnd || !IsWindow(hwnd))
+                hwnd = util::input::win;
 
-                if (!hwnd || !IsWindow(hwnd))
-                    return false;
-            }
+            if (!hwnd || !IsWindow(hwnd))
+                hwnd = FindWindowA("Valve001", nullptr);
+
+            if (!hwnd || !IsWindow(hwnd))
+                return false;
 
             util::input::init(hwnd);
 
