@@ -14,8 +14,8 @@ namespace hack {
                 cfg::init();
                 util::hooking::detour::init();
                 portal::initial();
-                hooks::setup();
                 util::input::init();
+                hooks::setup();
 
                 _handle_unload();
 

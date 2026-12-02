@@ -5,15 +5,60 @@
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);
 
 namespace util::input {
+    namespace {
+        bool attach(HWND hwnd) {
+            if (!hwnd || !IsWindow(hwnd))
+                return false;
+
+            if (win == hwnd && _original)
+                return true;
+
+            // move the hook if we were attached to an older window
+            if (win && _original && IsWindow(win))
+                SetWindowLongW(win, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(_original));
+
+            win = hwnd;
+            _original = reinterpret_cast<WNDPROC>(SetWindowLongW(win, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(wndproc)));
+            return _original != nullptr;
+        }
+    } // namespace
+
+    void init(HWND hwnd) {
+        attach(hwnd);
+    }
+
     void init() {
-        auto creation_parameters = D3DDEVICE_CREATION_PARAMETERS();
-        portal::dx9->GetCreationParameters(&creation_parameters);
-        win = creation_parameters.hFocusWindow;
-        _original = reinterpret_cast<WNDPROC>(SetWindowLongW(win, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(wndproc)));
+        HWND hwnd = nullptr;
+
+        // the game window can appear a moment after injection; wait for it
+        // instead of hooking a null HWND and losing all input
+        for (int attempt = 0; attempt < 500 && !hwnd; ++attempt) {
+            if (portal::dx9) {
+                auto creation_parameters = D3DDEVICE_CREATION_PARAMETERS();
+                if (SUCCEEDED(portal::dx9->GetCreationParameters(&creation_parameters)) && creation_parameters.hFocusWindow &&
+                    IsWindow(creation_parameters.hFocusWindow))
+                    hwnd = creation_parameters.hFocusWindow;
+            }
+
+            if (!hwnd)
+                hwnd = FindWindowA("Valve001", nullptr);
+
+            if (!hwnd)
+                Sleep(10);
+        }
+
+        if (!hwnd)
+            hwnd = GetForegroundWindow();
+
+        attach(hwnd);
     }
 
     void deinit() {
-        SetWindowLongW(win, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(_original));
+        if (win && _original && IsWindow(win))
+            SetWindowLongW(win, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(_original));
+
+        win = nullptr;
+        _original = nullptr;
     }
 
     unsigned long __stdcall wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
@@ -24,6 +69,13 @@ namespace util::input {
                 continue;
 
             key.m_state = e_button_state::held;
+        }
+
+        // keep a real arrow cursor over the game while the menu is open; the
+        // engine otherwise hides it as part of its mouse-capture handling
+        if (hack::menu::opened && msg == WM_SETCURSOR && LOWORD(lparam) == HTCLIENT) {
+            SetCursor(LoadCursorW(nullptr, IDC_ARROW));
+            return TRUE;
         }
 
         // @todo: @es3n1n: recode this mess and wrap it into macros
@@ -93,12 +145,14 @@ namespace util::input {
         hack::menu::toggle();
         hack::bootstrap::handle_input();
 
-        ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam);
+        // ImGui can be uninitialized when the first messages arrive
+        if (ImGui::GetCurrentContext())
+            ImGui_ImplWin32_WndProcHandler(hwnd, msg, wparam, lparam);
 
         // if (hack::menu::opened && (msg == WM_MOUSEMOVE || msg == WM_MOUSEWHEEL))
         //    return true;
 
-        return CallWindowProcW(_original, hwnd, msg, wparam, lparam);
+        return CallWindowProcW(_original ? _original : DefWindowProcW, hwnd, msg, wparam, lparam);
     }
 
     key_info_t& get(const int key) {

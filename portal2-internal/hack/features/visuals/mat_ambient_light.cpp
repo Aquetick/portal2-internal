@@ -10,6 +10,9 @@ namespace hack::features::visuals {
         static i_convar* mat_ambient_light_b = nullptr;
         static i_convar* mat_force_tonemap_scale = nullptr;
 
+        if (!portal::cvar)
+            return;
+
         if (!mat_ambient_light_r)
             mat_ambient_light_r = portal::cvar->find_convar("mat_ambient_light_r");
 
@@ -22,7 +25,7 @@ namespace hack::features::visuals {
         if (!mat_force_tonemap_scale)
             mat_force_tonemap_scale = portal::cvar->find_convar("mat_force_tonemap_scale");
 
-        if (!mat_ambient_light_r || !mat_ambient_light_g || !mat_ambient_light_b)
+        if (!mat_ambient_light_r || !mat_ambient_light_g || !mat_ambient_light_b || !mat_force_tonemap_scale)
             return;
 
         if (!opts::mat_ambient_light_enabled) {

@@ -4,8 +4,16 @@
 
 namespace hack::features::misc {
     void apply_acceleration(const std::optional<float>& new_value) {
-        static auto sv_paintairacceleration = portal::cvar->find_convar("sv_paintairacceleration");
+        if (new_value.has_value())
+            opts::airacceleration_value = *new_value;
 
-        sv_paintairacceleration->m_float_value = opts::airacceleration_value = new_value.value_or(opts::airacceleration_value);
+        if (!portal::cvar)
+            return;
+
+        static auto sv_paintairacceleration = portal::cvar->find_convar("sv_paintairacceleration");
+        if (!sv_paintairacceleration)
+            return;
+
+        sv_paintairacceleration->m_float_value = opts::airacceleration_value;
     }
 } // namespace hack::features::misc

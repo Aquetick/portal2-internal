@@ -58,6 +58,11 @@
     <ClCompile Include="util\game\game.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="hack\menu\fonts\SSTMedium.TTF" />
+    <None Include="hack\menu\fonts\SSTBold.TTF" />
+    <None Include="hack\menu\fonts\fa-solid-900.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <ClInclude Include="hack\cfg\cfg.hpp" />
     <ClInclude Include="hack\cfg\detail\json.hpp" />
     <ClInclude Include="hack\cfg\opts.hpp" />
@@ -193,6 +198,10 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /I "$(ProjectDir)hack\menu\fonts\*.*" "$(OutDir)fonts\"</Command>
+      <Message>Copying NeverLuck menu fonts</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -214,6 +223,10 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /Y /I "$(ProjectDir)hack\menu\fonts\*.*" "$(OutDir)fonts\"</Command>
+      <Message>Copying NeverLuck menu fonts</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

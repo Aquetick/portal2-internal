@@ -1,7 +1,6 @@
 #include "hack/hooks/hooks.hpp"
 #include "imgui_impl_dx9.h"
 #include "imgui_impl_win32.h"
-#include <mutex>
 
 namespace hack::hooks::hooked {
     namespace {
@@ -44,15 +43,43 @@ namespace hack::hooks::hooked {
     } // namespace
 
     namespace {
-        __forceinline void ensure_init(IDirect3DDevice9* device) {
-            static std::once_flag fl;
-            std::call_once(fl, [=]() -> void {
-                ImGui::CreateContext();
-                ImGui_ImplDX9_Init(device);
-                ImGui_ImplWin32_Init(util::input::win);
+        bool imgui_ready = false;
 
-                menu::setup();
-            });
+        bool ensure_init(IDirect3DDevice9* device) {
+            if (imgui_ready)
+                return true;
+
+            if (!device)
+                return false;
+
+            // The Present hook can fire before the game window is known. Do not
+            // initialize ImGui with a null HWND: that silently breaks mouse
+            // input and leaves DisplaySize at (0,0), so the menu never shows.
+            HWND hwnd = util::input::win;
+            if (!hwnd || !IsWindow(hwnd)) {
+                D3DDEVICE_CREATION_PARAMETERS creation_parameters{};
+                if (SUCCEEDED(device->GetCreationParameters(&creation_parameters)))
+                    hwnd = creation_parameters.hFocusWindow;
+
+                if (!hwnd || !IsWindow(hwnd))
+                    hwnd = FindWindowA("Valve001", nullptr);
+
+                if (!hwnd || !IsWindow(hwnd))
+                    return false;
+            }
+
+            util::input::init(hwnd);
+
+            ImGui::CreateContext();
+            menu::setup();
+
+            if (!ImGui_ImplWin32_Init(hwnd) || !ImGui_ImplDX9_Init(device)) {
+                ImGui::DestroyContext();
+                return false;
+            }
+
+            imgui_ready = true;
+            return true;
         }
 
         __forceinline void draw(IDirect3DDevice9* device) {
@@ -60,8 +87,6 @@ namespace hack::hooks::hooked {
 
             ImGui_ImplDX9_NewFrame();
             ImGui_ImplWin32_NewFrame();
-
-            ImGui::GetIO().MouseDrawCursor = menu::opened;
 
             ImGui::NewFrame();
 
@@ -79,8 +104,8 @@ namespace hack::hooks::hooked {
     long __stdcall present(IDirect3DDevice9* device, RECT* src_rect, RECT* dest_rect, HWND dest_wnd_override, RGNDATA* dirty_region) {
         static auto o = vmt::dx9.original<decltype(&present)>(17);
 
-        ensure_init(device);
-        draw(device);
+        if (ensure_init(device))
+            draw(device);
 
         return o(device, src_rect, dest_rect, dest_wnd_override, dirty_region);
     }

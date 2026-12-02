@@ -4,10 +4,14 @@
 namespace hack::hooks::hooked {
     long __stdcall reset(IDirect3DDevice9* pthis, D3DPRESENT_PARAMETERS* params) {
         static auto o = vmt::dx9.original<decltype(&reset)>(16);
-        ImGui_ImplDX9_InvalidateDeviceObjects();
+
+        if (ImGui::GetCurrentContext())
+            ImGui_ImplDX9_InvalidateDeviceObjects();
 
         auto ret = o(pthis, params);
-        ImGui_ImplDX9_CreateDeviceObjects();
+
+        if (ImGui::GetCurrentContext())
+            ImGui_ImplDX9_CreateDeviceObjects();
 
         return ret;
     }

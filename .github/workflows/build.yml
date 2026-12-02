@@ -16,4 +16,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: portal2-internal-Release
-          path: msvc/output/Release/*
+          path: msvc/output/Release/

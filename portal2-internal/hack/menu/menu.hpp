@@ -2,10 +2,10 @@
 #include "ui/imgui_custom.hpp"
 
 namespace hack::menu {
-    constexpr float_t kMenuWidth = 560.f;
-    constexpr float_t kMenuHeight = 480.f;
+    constexpr float_t kMenuWidth = 748.f;
+    constexpr float_t kMenuHeight = 576.f;
 
-    inline bool opened = true;
+    inline bool opened = false;
 
     void render();
     void toggle();

@@ -65,6 +65,7 @@ namespace hack::cfg {
         push(&opts::airacceleration_fix, "misc_airacceleration_fix");
         push(&opts::airacceleration_value, "misc_airacceleration_value");
         push(&opts::fov_value, "misc_fov_value");
+        push_color(&opts::menu_accent, "menu_accent");
         push(&opts::portal_any_surface, "misc_portal_any_surface");
         push(&opts::portal_any_surface_hold, "misc_portal_any_surface_hold");
         push(&opts::portal_any_surface_key, "misc_portal_any_surface_key");
@@ -98,8 +99,10 @@ namespace hack::cfg {
         push(&opts::trails_life_time, "misc_trails_life_time");
         push_color(&opts::trails_color, "misc_trails");
 
-        for (std::size_t i = opts::portal_colors_t::PORTAL_1; i < opts::portal_colors_t::PORTAL_MAX; ++i)
-            push_portals(&opts::portal_colors[i], "misc_portal_1");
+        for (std::size_t i = opts::portal_colors_t::PLAYER_1; i < opts::portal_colors_t::PLAYER_MAX; ++i) {
+            std::size_t player = i + 1;
+            push_portals(&opts::portal_colors[i], std::vformat("misc_portal_{}", std::make_format_args(player)));
+        }
 
         read("config"); // load default cfg
 
@@ -152,15 +155,19 @@ namespace hack::cfg {
         if (!std::filesystem::exists(path))
             return;
 
-        std::ifstream reader(path);
-        nlohmann::json data;
-        reader >> data;
-        reader.close();
+        // a truncated or hand-edited config must never take the game down
+        try {
+            std::ifstream reader(path);
+            nlohmann::json data;
+            reader >> data;
+            reader.close();
 
-        deserialize(data, _bools);
-        deserialize(data, _floats);
-        deserialize(data, _ints);
-        deserialize(data, _bytes);
+            deserialize(data, _bools);
+            deserialize(data, _floats);
+            deserialize(data, _ints);
+            deserialize(data, _bytes);
+        } catch (...) {
+        }
     }
 
 #define SERIALIZE_TYPE(name) \

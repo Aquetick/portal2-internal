@@ -28,6 +28,7 @@ namespace util::input {
     inline HWND win;
 
     void init();
+    void init(HWND hwnd);
     void deinit();
 
     unsigned long __stdcall wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam);

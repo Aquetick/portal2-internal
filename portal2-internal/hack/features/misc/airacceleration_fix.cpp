@@ -24,6 +24,9 @@ namespace hack::features::misc {
     } // namespace
 
     void airacceleration_fix() {
+        if (!portal::sig::airmove_velocity_check || !portal::sig::airmove_velocity_check_exit)
+            return;
+
         return opts::airacceleration_fix ? patch() : restore();
     }
 } // namespace hack::features::misc
