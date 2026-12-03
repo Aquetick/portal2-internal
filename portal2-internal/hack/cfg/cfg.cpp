@@ -82,6 +82,7 @@ namespace hack::cfg {
         push(&opts::button_glitch, "misc_button_glitch");
         push(&opts::button_glitch_hold, "misc_button_glitch_hold");
         push(&opts::button_glitch_key, "misc_button_glitch_key");
+        push(&opts::button_glitch_toggle, "misc_button_glitch_toggle");
         push(&opts::button_touch_ticks, "misc_button_touch_ticks");
         push(&opts::custom_zoom, "misc_custom_zoom");
         push(&opts::custom_zoom_key, "misc_custom_zoom_key");

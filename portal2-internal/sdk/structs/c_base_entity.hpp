@@ -1,6 +1,7 @@
 #pragma once
 #include "sdk/misc/ang_t.hpp"
 #include "sdk/misc/vec_t.hpp"
+#include "util/mem/mem.hpp"
 
 class c_base_player;
 class c_clientclass;
@@ -24,5 +25,18 @@ public:
 
     bool is_player() {
         return util::mem::virtual_function<bool(__thiscall*)(void*)>(this, 149)(this);
+    }
+
+    // CBaseEntity::StartTouch(CBaseEntity *pOther) — vtable index varies by build,
+    // guarded by SEH so a wrong index only means "no touch this tick", never a crash.
+    void start_touch(c_base_entity* p_other) {
+        using fn_t = void(__thiscall*)(void*, void*);
+        auto fn = util::mem::virtual_function<fn_t>(this, 22);
+        if (fn) {
+            __try {
+                fn(this, p_other);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
+        }
     }
 };

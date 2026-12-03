@@ -19,6 +19,10 @@ namespace hack::features::misc {
     void edge_jump(c_usercmd* cmd);
     void jump_tracker(c_usercmd* cmd);
     void button_glitch(c_usercmd* cmd);
+    // server-side button glitch (runs inside ProcessMovement on server.dll)
+    namespace button_glitch_server {
+        void apply(c_move_data* move);
+    } // namespace button_glitch_server
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();

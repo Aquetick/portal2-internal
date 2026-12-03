@@ -65,6 +65,7 @@ namespace opts {
     inline bool button_glitch = false;
     inline bool button_glitch_hold = true;
     inline int button_glitch_key = 0x42; // B
+    inline bool button_glitch_toggle = false; // toggle mode: press once, buttons stay active
     inline int button_touch_ticks = 1; // auto step off after N ticks touching (1..5)
 
     inline bool custom_zoom = false;

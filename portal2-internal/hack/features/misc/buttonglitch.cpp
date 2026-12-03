@@ -26,7 +26,7 @@ namespace hack::features::misc {
 
         // geometric touch check: feet within the button plate footprint.
         // No netvars needed - origin offsets are universal.
-        bool feet_on_button(c_base_player* local) {
+        bool feet_on_button(c_base_player* local, c_base_entity** out_button = nullptr) {
             const vec3_t feet = local->m_vecOrigin();
             bool found = false;
 
@@ -50,6 +50,8 @@ namespace hack::features::misc {
                     if (dz < -8.f || dz > 34.f)
                         continue;
                     found = true;
+                    if (out_button)
+                        *out_button = e;
                     break;
                 }
             } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -115,4 +117,57 @@ namespace hack::features::misc {
         if (armed && touching && button::touch_ticks >= n)
             cmd->m_buttons |= e_cmd_buttons::in_jump;
     }
+
+    // -----------------------------------------------------------------------
+    // SERVER-SIDE button glitch (runs inside ProcessMovement on server.dll)
+    // -----------------------------------------------------------------------
+    namespace button_glitch_server {
+        inline bool toggle_active = false;
+        inline bool toggle_prev_down = false;
+
+        void apply(c_move_data* move) {
+            if (!opts::button_glitch || !move)
+                return;
+
+            if (!portal::players::local.get())
+                return;
+
+            auto* local = portal::players::local.operator->();
+            if (!local)
+                return;
+
+            // --- toggle mode: press once -> active until pressed again ---
+            if (opts::button_glitch_toggle) {
+                const int key = opts::button_glitch_key;
+                bool key_down = (key > 0 && key < 256) &&
+                                util::input::get(key).m_state != util::input::e_button_state::idle;
+
+                if (key_down && !toggle_prev_down)
+                    toggle_active = !toggle_active;
+
+                toggle_prev_down = key_down;
+
+                if (!toggle_active)
+                    return;
+            }
+            else {
+                // hold mode: only while bind is held
+                const int key = opts::button_glitch_key;
+                bool key_down = (key > 0 && key < 256) &&
+                                util::input::get(key).m_state != util::input::e_button_state::idle;
+                if (!key_down)
+                    return;
+            }
+
+            // detect button under feet
+            c_base_entity* btn = nullptr;
+            if (!feet_on_button(local, &btn))
+                return;
+
+            // re-trigger StartTouch every tick so the server never registers
+            // EndTouch - the button stays pressed until another player steps on it.
+            if (btn)
+                btn->start_touch(reinterpret_cast<c_base_entity*>(local));
+        }
+    } // namespace button_glitch_server
 } // namespace hack::features::misc
