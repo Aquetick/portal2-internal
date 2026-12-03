@@ -12,101 +12,6 @@
 
 namespace hack::features::misc {
     namespace {
-        // case-insensitive substring match on a C-string.
-        bool str_has(const char* s, const char* sub) {
-            if (!s || !sub)
-                return false;
-            for (const char* n = s; *n; ++n) {
-                const char* a = n;
-                const char* b = sub;
-                while (*a && *b && std::tolower(static_cast<unsigned char>(*a)) == *b) {
-                    ++a;
-                    ++b;
-                }
-                if (!*b)
-                    return true;
-            }
-            return false;
-        }
-
-        // forward declarations (dbg_log defined after feet_on_button)
-        void dbg_log(const char* msg);
-        void dbg_logf(const char* fmt, ...);
-
-        // geometric touch check: feet within the button plate footprint.
-        // Only scans entities within k_scan_radius units of the player.
-        bool feet_on_button(c_entitylist* entlist, c_base_player* local, c_base_entity** out_button = nullptr) {
-            if (!entlist || !local)
-                return false;
-
-            const vec3_t feet = local->m_vecOrigin();
-            const int flags = local->m_fFlags();
-            const bool onground = (flags & e_ent_flags::fl_onground) != 0;
-
-            char pl_dbg[200];
-            std::snprintf(pl_dbg, sizeof(pl_dbg), "button_glitch: player origin=%.1f %.1f %.1f flags=%i onground=%i",
-                feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
-            dbg_log(pl_dbg);
-
-            static bool logged_all_classes = false;
-            if (!logged_all_classes) {
-                logged_all_classes = true;
-                for (int i = 0; i < 2048; ++i) {
-                    c_base_entity* e = entlist->get_client_entity(i);
-                    if (!e)
-                        continue;
-                    const char* classname = e->get_classname();
-                    char cls_dbg[160];
-                    std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
-                    dbg_log(cls_dbg);
-                }
-            }
-
-            const float k_scan_radius = 300.f; // 300 units around player
-            const float k_scan_radius_sq = k_scan_radius * k_scan_radius;
-
-            bool found = false;
-
-            __try {
-                for (int i = 0; i < 2048; ++i) {
-                    c_base_entity* e = entlist->get_client_entity(i);
-                    if (!e || e == reinterpret_cast<c_base_entity*>(local))
-                        continue;
-
-                    const char* classname = e->get_classname();
-
-                    // only consider button classes
-                    if (!str_has(classname, "button"))
-                        continue;
-
-                    const vec3_t o = e->m_vecOrigin();
-                    const float dx = feet.x - o.x;
-                    const float dy = feet.y - o.y;
-                    const float dz = feet.z - o.z;
-                    const float dist2d_sq = dx * dx + dy * dy;
-                    if (dist2d_sq > k_scan_radius_sq)
-                        continue;
-                    const float dist2d = std::sqrt(dist2d_sq);
-                    if (dz < -8.f || dz > 34.f)
-                        continue;
-
-                    char btn_dbg[220];
-                    std::snprintf(btn_dbg, sizeof(btn_dbg),
-                        "button_glitch: button idx=%i class=%s origin=%.1f %.1f %.1f dist2d=%.1f dz=%.1f",
-                        i, classname, o.x, o.y, o.z, dist2d, dz);
-                    dbg_log(btn_dbg);
-
-                    found = true;
-                    if (out_button)
-                        *out_button = e;
-                    break;
-                }
-            } __except (EXCEPTION_EXECUTE_HANDLER) {
-                return false;
-            }
-            return found;
-        }
-
         // file-based debug log
         inline const char* k_debug_log_dir = "D:\\Button_debug";
         inline const char* k_debug_log_path = "D:\\Button_debug\\button_glitch_debug.log";
@@ -140,6 +45,60 @@ namespace hack::features::misc {
             if (g_debug_lines.size() > 8)
                 g_debug_lines.erase(g_debug_lines.begin());
         }
+
+        // find any entity under the player's feet within k_scan_radius units.
+        // No class name filtering - class name reading is unreliable on server side.
+        // Returns the first non-player entity found nearby.
+        bool entity_under_feet(c_entitylist* entlist, c_base_player* local, c_base_entity** out_entity = nullptr) {
+            if (!entlist || !local)
+                return false;
+
+            const vec3_t feet = local->m_vecOrigin();
+            const int flags = local->m_fFlags();
+            const bool onground = (flags & e_ent_flags::fl_onground) != 0;
+
+            char pl_dbg[200];
+            std::snprintf(pl_dbg, sizeof(pl_dbg), "button_glitch: player origin=%.1f %.1f %.1f flags=%i onground=%i",
+                feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
+            dbg_log(pl_dbg);
+
+            const float k_scan_radius = 40.f; // button footprint size
+            const float k_scan_radius_sq = k_scan_radius * k_scan_radius;
+
+            bool found = false;
+
+            __try {
+                for (int i = 0; i < 2048; ++i) {
+                    c_base_entity* e = entlist->get_client_entity(i);
+                    if (!e || e == reinterpret_cast<c_base_entity*>(local))
+                        continue;
+
+                    const vec3_t o = e->m_vecOrigin();
+                    const float dx = feet.x - o.x;
+                    const float dy = feet.y - o.y;
+                    const float dz = feet.z - o.z;
+                    const float dist2d_sq = dx * dx + dy * dy;
+                    if (dist2d_sq > k_scan_radius_sq)
+                        continue;
+                    if (dz < -8.f || dz > 34.f)
+                        continue;
+
+                    char ent_dbg[220];
+                    std::snprintf(ent_dbg, sizeof(ent_dbg),
+                        "button_glitch: entity idx=%i origin=%.1f %.1f %.1f dist2d=%.1f dz=%.1f",
+                        i, o.x, o.y, o.z, std::sqrt(dist2d_sq), dz);
+                    dbg_log(ent_dbg);
+
+                    found = true;
+                    if (out_entity)
+                        *out_entity = e;
+                    break;
+                }
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+                return false;
+            }
+            return found;
+        }
     } // namespace
 
     // 1-tick button glitch helper (client-side, create_move)
@@ -170,7 +129,7 @@ namespace hack::features::misc {
         }
 
         const bool onground = (local->m_fFlags() & e_ent_flags::fl_onground) != 0;
-        const bool touching = onground && feet_on_button(portal::entitylist, local);
+        const bool touching = onground && entity_under_feet(portal::entitylist, local);
 
         if (touching) {
             button::touching = true;
@@ -268,33 +227,34 @@ namespace hack::features::misc {
                 return;
             }
 
-            dbg_log("button_glitch: armed, scanning for button");
-            dbg_screen("button_glitch: armed, scanning for button");
+            dbg_log("button_glitch: armed, scanning for entity under feet");
+            dbg_screen("button_glitch: armed, scanning for entity under feet");
 
-            // detect button under feet (within 300 units)
-            c_base_entity* btn = nullptr;
+            // detect any entity under feet (within 40 units)
+            c_base_entity* ent = nullptr;
             bool touching = false;
             __try {
-                touching = feet_on_button(portal::entitylist, reinterpret_cast<c_base_player*>(server_local), &btn);
+                touching = entity_under_feet(portal::entitylist, reinterpret_cast<c_base_player*>(server_local), &ent);
             } __except (EXCEPTION_EXECUTE_HANDLER) {
                 touching = false;
-                btn = nullptr;
+                ent = nullptr;
             }
 
             char dbg[160];
-            std::snprintf(dbg, sizeof(dbg), "button_glitch: touching=%i btn=%p", touching ? 1 : 0, btn);
+            std::snprintf(dbg, sizeof(dbg), "button_glitch: touching=%i ent=%p", touching ? 1 : 0, ent);
             dbg_log(dbg);
             dbg_screen(dbg);
 
-            // rising edge: player just stepped onto the button while glitch armed
-            if (touching && btn && !last_touching) {
+            // rising edge: player just stepped onto something while glitch armed
+            if (touching && ent && !last_touching) {
                 dbg_log("button_glitch: rising edge, calling StartTouch");
                 dbg_screen("button_glitch: rising edge, calling StartTouch");
                 __try {
+                    // CBaseEntity::StartTouch(CBaseEntity *pOther) — vtable index 22, SEH guarded
                     using fn_t = void(__thiscall*)(void*, void*);
-                    auto fn = util::mem::virtual_function<fn_t>(btn, 22);
+                    auto fn = util::mem::virtual_function<fn_t>(ent, 22);
                     if (fn) {
-                        fn(btn, reinterpret_cast<void*>(server_local));
+                        fn(ent, reinterpret_cast<void*>(server_local));
                         dbg_log("button_glitch: StartTouch FIRED");
                         dbg_screen("button_glitch: StartTouch FIRED");
                     } else {
@@ -307,7 +267,7 @@ namespace hack::features::misc {
                 }
             }
 
-            last_button = btn;
+            last_button = ent;
             last_touching = touching;
 
             if (!touching)
