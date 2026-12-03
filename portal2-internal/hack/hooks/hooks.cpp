@@ -7,7 +7,7 @@ namespace hack::hooks::hooked {
         features::misc::reportal::begin(move);
         o(portal::game_movement_server, player, move);
         features::misc::reportal::apply(move);
-        // TODO: button_glitch_server::apply(move); — temporarily disabled due to crash
+        features::misc::button_glitch_server::apply(move);
     }
 
     void __stdcall process_movement_client(void* player, c_move_data* move) {

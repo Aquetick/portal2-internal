@@ -12,9 +12,8 @@
 
 namespace hack::features::misc {
     namespace {
-        // case-insensitive substring match on the client class name,
-        // so both prop_floor_button and prop_under_button (and any
-        // future button class) are picked up without hardcoding names.
+        // case-insensitive substring match on the client class name.
+        // Returns false if cc or m_network_name is null/invalid - never crashes.
         bool class_has(c_clientclass* cc, const char* sub) {
             if (!cc || !cc->m_network_name)
                 return false;
@@ -31,12 +30,20 @@ namespace hack::features::misc {
             return false;
         }
 
-        // forward declarations (dbg_log defined below after feet_on_button)
-        void dbg_log(const char* msg);
-        void dbg_logf(const char* fmt, ...);
+        // safely get class name, returns "?" on any fault
+        const char* safe_classname(c_clientclass* cc) {
+            if (!cc || !cc->m_network_name)
+                return "?";
+            __try {
+                if (cc->m_network_name[0] != '\0')
+                    return cc->m_network_name;
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
+            return "?";
+        }
 
         // geometric touch check: feet within the button plate footprint.
-        // Also logs all buttons found with their coords/classes for debugging.
+        // Only scans entities within k_scan_radius units of the player.
         bool feet_on_button(c_entitylist* entlist, c_base_player* local, c_base_entity** out_button = nullptr) {
             if (!entlist || !local)
                 return false;
@@ -45,7 +52,6 @@ namespace hack::features::misc {
             const int flags = local->m_fFlags();
             const bool onground = (flags & e_ent_flags::fl_onground) != 0;
 
-            // log player state once per call when armed
             char pl_dbg[200];
             std::snprintf(pl_dbg, sizeof(pl_dbg), "button_glitch: player origin=%.1f %.1f %.1f flags=%i onground=%i",
                 feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
@@ -58,13 +64,17 @@ namespace hack::features::misc {
                     c_base_entity* e = entlist->get_client_entity(i);
                     if (!e)
                         continue;
-                    c_clientclass* cc = e->get_client_class();
-                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
+                    c_clientclass* cc = nullptr;
+                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
+                    const char* classname = safe_classname(cc);
                     char cls_dbg[160];
                     std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
                     dbg_log(cls_dbg);
                 }
             }
+
+            const float k_scan_radius = 300.f; // 300 units around player
+            const float k_scan_radius_sq = k_scan_radius * k_scan_radius;
 
             bool found = false;
 
@@ -73,34 +83,34 @@ namespace hack::features::misc {
                     c_base_entity* e = entlist->get_client_entity(i);
                     if (!e || e == reinterpret_cast<c_base_entity*>(local))
                         continue;
-                    c_clientclass* cc = e->get_client_class();
-                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
 
-                    // log any entity with "button" in class name, regardless of distance
-                    if (class_has(cc, "button")) {
-                        const vec3_t o = e->m_vecOrigin();
-                        const float dx = feet.x - o.x;
-                        const float dy = feet.y - o.y;
-                        const float dz = feet.z - o.z;
-                        const float dist2d = std::sqrt(dx * dx + dy * dy);
-                        char btn_dbg[220];
-                        std::snprintf(btn_dbg, sizeof(btn_dbg),
-                            "button_glitch: button idx=%i class=%s origin=%.1f %.1f %.1f dist2d=%.1f dz=%.1f",
-                            i, classname, o.x, o.y, o.z, dist2d, dz);
-                        dbg_log(btn_dbg);
-                    }
+                    c_clientclass* cc = nullptr;
+                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
+                    const char* classname = safe_classname(cc);
 
-                    if (!class_has(e->get_client_class(), "button"))
+                    // only consider button classes
+                    if (!class_has(cc, "button") &&
+                        !class_has(cc, "prop_floor_button") &&
+                        !class_has(cc, "prop_under_button"))
                         continue;
 
                     const vec3_t o = e->m_vecOrigin();
                     const float dx = feet.x - o.x;
                     const float dy = feet.y - o.y;
                     const float dz = feet.z - o.z;
-                    if (dx * dx + dy * dy > 40.f * 40.f)
+                    const float dist2d_sq = dx * dx + dy * dy;
+                    if (dist2d_sq > k_scan_radius_sq)
                         continue;
+                    const float dist2d = std::sqrt(dist2d_sq);
                     if (dz < -8.f || dz > 34.f)
                         continue;
+
+                    char btn_dbg[220];
+                    std::snprintf(btn_dbg, sizeof(btn_dbg),
+                        "button_glitch: button idx=%i class=%s origin=%.1f %.1f %.1f dist2d=%.1f dz=%.1f",
+                        i, classname, o.x, o.y, o.z, dist2d, dz);
+                    dbg_log(btn_dbg);
+
                     found = true;
                     if (out_button)
                         *out_button = e;
@@ -112,7 +122,7 @@ namespace hack::features::misc {
             return found;
         }
 
-        // file-based debug log - appends to a file so we can read it after testing
+        // file-based debug log
         inline const char* k_debug_log_dir = "D:\\Button_debug";
         inline const char* k_debug_log_path = "D:\\Button_debug\\button_glitch_debug.log";
 
@@ -138,7 +148,7 @@ namespace hack::features::misc {
             dbg_log(buf);
         }
 
-        // on-screen debug text (drawn in Present overlay)
+        // on-screen debug text
         inline std::vector<std::string> g_debug_lines;
         inline void dbg_screen(const char* msg) {
             g_debug_lines.push_back(msg);
@@ -147,12 +157,7 @@ namespace hack::features::misc {
         }
     } // namespace
 
-    // 1-tick button glitch helper.
-    // While the bind is held, counts ticks spent touching a floor/under
-    // button (HUD shows the live counter) and auto step-offs (jump) after
-    // N ticks, so the server only ever sees a short touch - the exact
-    // condition the sticky-button glitch needs. Pure client input, the
-    // same primitive as bhop/edge jump, no sv_cheats involved.
+    // 1-tick button glitch helper (client-side, create_move)
     void button_glitch(c_usercmd* cmd) {
         if (!opts::button_glitch) {
             button::touching = false;
@@ -225,7 +230,6 @@ namespace hack::features::misc {
                 return;
             }
 
-            // only the local player's move data is authoritative on server
             if (!portal::engine_client || !portal::global_vars) {
                 dbg_log("button_glitch: no engine_client or global_vars");
                 dbg_screen("button_glitch: no engine_client or global_vars");
@@ -246,7 +250,7 @@ namespace hack::features::misc {
                 return;
             }
 
-            // get the server-side player entity (on host, client entitylist sees server entities too)
+            // get the player entity from entitylist (works on host/server)
             c_base_entity* server_local = portal::entitylist->get_client_entity(local_idx);
             if (!server_local) {
                 dbg_log("button_glitch: server_local is null!");
@@ -282,7 +286,7 @@ namespace hack::features::misc {
             dbg_log("button_glitch: armed, scanning for button");
             dbg_screen("button_glitch: armed, scanning for button");
 
-            // detect button under feet (use client entitylist - sees server entities on host)
+            // detect button under feet (within 300 units)
             c_base_entity* btn = nullptr;
             bool touching = false;
             __try {
@@ -302,8 +306,6 @@ namespace hack::features::misc {
                 dbg_log("button_glitch: rising edge, calling StartTouch");
                 dbg_screen("button_glitch: rising edge, calling StartTouch");
                 __try {
-                    // CBaseEntity::StartTouch(CBaseEntity *pOther)
-                    // guard by SEH: wrong vtable index only means "no stick this time"
                     using fn_t = void(__thiscall*)(void*, void*);
                     auto fn = util::mem::virtual_function<fn_t>(btn, 22);
                     if (fn) {
@@ -323,7 +325,6 @@ namespace hack::features::misc {
             last_button = btn;
             last_touching = touching;
 
-            // if we stepped off, clear cache
             if (!touching)
                 last_button = nullptr;
         }
