@@ -279,6 +279,7 @@ namespace hack::features::misc {
                 }
                 // safety: if player moved too far from sticky_button, clear it
                 else {
+                    const vec3_t feet = server_local->m_vecOrigin();
                     const vec3_t sticky_origin = sticky_button->m_vecOrigin();
                     const float dx = feet.x - sticky_origin.x;
                     const float dy = feet.y - sticky_origin.y;
