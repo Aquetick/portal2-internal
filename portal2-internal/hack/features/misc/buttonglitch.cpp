@@ -6,6 +6,8 @@
 #include <cstdarg>
 #include <fstream>
 #include <string>
+#include <vector>
+#include <direct.h>
 
 namespace hack::features::misc {
     namespace {
@@ -65,10 +67,16 @@ namespace hack::features::misc {
         }
 
         // file-based debug log - appends to a file so we can read it after testing
-        inline const char* k_debug_log = "C:\\button_glitch_debug.log";
+        inline const char* k_debug_log_dir = "D:\\Button_debug";
+        inline const char* k_debug_log_path = "D:\\Button_debug\\button_glitch_debug.log";
+
+        void ensure_debug_dir() {
+            _mkdir(k_debug_log_dir);
+        }
 
         void dbg_log(const char* msg) {
-            std::ofstream f(k_debug_log, std::ios::app);
+            ensure_debug_dir();
+            std::ofstream f(k_debug_log_path, std::ios::app);
             if (f.is_open()) {
                 f << msg << "\n";
                 f.close();
@@ -82,6 +90,14 @@ namespace hack::features::misc {
             std::vsnprintf(buf, sizeof(buf), fmt, args);
             va_end(args);
             dbg_log(buf);
+        }
+
+        // on-screen debug text (drawn in Present overlay)
+        inline std::vector<std::string> g_debug_lines;
+        inline void dbg_screen(const char* msg) {
+            g_debug_lines.push_back(msg);
+            if (g_debug_lines.size() > 8)
+                g_debug_lines.erase(g_debug_lines.begin());
         }
     } // namespace
 
@@ -142,6 +158,11 @@ namespace hack::features::misc {
             cmd->m_buttons |= e_cmd_buttons::in_jump;
     }
 
+    // accessor for on-screen debug text (used by present overlay)
+    inline const std::vector<std::string>& button_glitch_debug_lines() {
+        return g_debug_lines;
+    }
+
     // -----------------------------------------------------------------------
     // SERVER-SIDE button glitch (runs inside ProcessMovement on server.dll)
     // -----------------------------------------------------------------------
@@ -154,12 +175,14 @@ namespace hack::features::misc {
         void apply(c_move_data* move) {
             if (!opts::button_glitch || !move) {
                 dbg_log("button_glitch: disabled or null move");
+                dbg_screen("button_glitch: disabled or null move");
                 return;
             }
 
             // only the local player's move data is authoritative on server
             if (!portal::engine_client || !portal::global_vars) {
                 dbg_log("button_glitch: no engine_client or global_vars");
+                dbg_screen("button_glitch: no engine_client or global_vars");
                 return;
             }
             int local_idx = portal::engine_client->get_local_player();
@@ -173,6 +196,7 @@ namespace hack::features::misc {
 
             if (!portal::server_entitylist) {
                 dbg_log("button_glitch: server_entitylist is null!");
+                dbg_screen("button_glitch: server_entitylist is null!");
                 return;
             }
 
@@ -180,6 +204,7 @@ namespace hack::features::misc {
             c_base_entity* server_local = portal::server_entitylist->get_client_entity(local_idx);
             if (!server_local) {
                 dbg_log("button_glitch: server_local is null!");
+                dbg_screen("button_glitch: server_local is null!");
                 return;
             }
 
@@ -209,6 +234,7 @@ namespace hack::features::misc {
             }
 
             dbg_log("button_glitch: armed, scanning for button");
+            dbg_screen("button_glitch: armed, scanning for button");
 
             // detect button under feet (use SERVER entity list)
             c_base_entity* btn = nullptr;
@@ -223,10 +249,12 @@ namespace hack::features::misc {
             char dbg[160];
             std::snprintf(dbg, sizeof(dbg), "button_glitch: touching=%i btn=%p", touching ? 1 : 0, btn);
             dbg_log(dbg);
+            dbg_screen(dbg);
 
             // rising edge: player just stepped onto the button while glitch armed
             if (touching && btn && !last_touching) {
                 dbg_log("button_glitch: rising edge, calling StartTouch");
+                dbg_screen("button_glitch: rising edge, calling StartTouch");
                 __try {
                     // CBaseEntity::StartTouch(CBaseEntity *pOther)
                     // guard by SEH: wrong vtable index only means "no stick this time"
@@ -235,11 +263,14 @@ namespace hack::features::misc {
                     if (fn) {
                         fn(btn, reinterpret_cast<void*>(server_local));
                         dbg_log("button_glitch: StartTouch FIRED");
+                        dbg_screen("button_glitch: StartTouch FIRED");
                     } else {
                         dbg_log("button_glitch: StartTouch fn is null (bad vtable index?)");
+                        dbg_screen("button_glitch: StartTouch fn is null");
                     }
                 } __except (EXCEPTION_EXECUTE_HANDLER) {
                     dbg_log("button_glitch: StartTouch SEH exception");
+                    dbg_screen("button_glitch: StartTouch SEH exception");
                 }
             }
 
