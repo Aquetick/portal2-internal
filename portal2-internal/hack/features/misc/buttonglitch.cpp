@@ -3,6 +3,9 @@
 #include "hack/cfg/opts.hpp"
 #include <cctype>
 #include <cstdio>
+#include <cstdarg>
+#include <fstream>
+#include <string>
 
 namespace hack::features::misc {
     namespace {
@@ -61,15 +64,24 @@ namespace hack::features::misc {
             return found;
         }
 
-        // debug output directly to the in-game console so the user can see it
-        void dbg_echo(const char* msg) {
-            if (portal::engine_client)
-                portal::engine_client->server_cmd("echo ");
-            if (portal::engine_client) {
-                char cmd[260];
-                std::snprintf(cmd, sizeof(cmd), "echo [%s]", msg);
-                portal::engine_client->server_cmd(cmd);
+        // file-based debug log - appends to a file so we can read it after testing
+        inline const char* k_debug_log = "C:\\button_glitch_debug.log";
+
+        void dbg_log(const char* msg) {
+            std::ofstream f(k_debug_log, std::ios::app);
+            if (f.is_open()) {
+                f << msg << "\n";
+                f.close();
             }
+        }
+
+        void dbg_logf(const char* fmt, ...) {
+            char buf[256];
+            va_list args;
+            va_start(args, fmt);
+            std::vsnprintf(buf, sizeof(buf), fmt, args);
+            va_end(args);
+            dbg_log(buf);
         }
     } // namespace
 
@@ -141,13 +153,13 @@ namespace hack::features::misc {
 
         void apply(c_move_data* move) {
             if (!opts::button_glitch || !move) {
-                dbg_echo("button_glitch: disabled or null move");
+                dbg_log("button_glitch: disabled or null move");
                 return;
             }
 
             // only the local player's move data is authoritative on server
             if (!portal::engine_client || !portal::global_vars) {
-                dbg_echo("button_glitch: no engine_client or global_vars");
+                dbg_log("button_glitch: no engine_client or global_vars");
                 return;
             }
             int local_idx = portal::engine_client->get_local_player();
@@ -155,19 +167,19 @@ namespace hack::features::misc {
                 char dbg[128];
                 std::snprintf(dbg, sizeof(dbg), "button_glitch: skip player=%i local=%i",
                     move->player_index(), local_idx);
-                dbg_echo(dbg);
+                dbg_log(dbg);
                 return;
             }
 
             if (!portal::server_entitylist) {
-                dbg_echo("button_glitch: server_entitylist is null!");
+                dbg_log("button_glitch: server_entitylist is null!");
                 return;
             }
 
             // get the server-side player entity (client one is wrong on server.dll)
             c_base_entity* server_local = portal::server_entitylist->get_client_entity(local_idx);
             if (!server_local) {
-                dbg_echo("button_glitch: server_local is null!");
+                dbg_log("button_glitch: server_local is null!");
                 return;
             }
 
@@ -192,11 +204,11 @@ namespace hack::features::misc {
             }
 
             if (!armed) {
-                dbg_echo("button_glitch: not armed");
+                dbg_log("button_glitch: not armed");
                 return;
             }
 
-            dbg_echo("button_glitch: armed, scanning for button");
+            dbg_log("button_glitch: armed, scanning for button");
 
             // detect button under feet (use SERVER entity list)
             c_base_entity* btn = nullptr;
@@ -210,11 +222,11 @@ namespace hack::features::misc {
 
             char dbg[160];
             std::snprintf(dbg, sizeof(dbg), "button_glitch: touching=%i btn=%p", touching ? 1 : 0, btn);
-            dbg_echo(dbg);
+            dbg_log(dbg);
 
             // rising edge: player just stepped onto the button while glitch armed
             if (touching && btn && !last_touching) {
-                dbg_echo("button_glitch: rising edge, calling StartTouch");
+                dbg_log("button_glitch: rising edge, calling StartTouch");
                 __try {
                     // CBaseEntity::StartTouch(CBaseEntity *pOther)
                     // guard by SEH: wrong vtable index only means "no stick this time"
@@ -222,12 +234,12 @@ namespace hack::features::misc {
                     auto fn = util::mem::virtual_function<fn_t>(btn, 22);
                     if (fn) {
                         fn(btn, reinterpret_cast<void*>(server_local));
-                        dbg_echo("button_glitch: StartTouch FIRED");
+                        dbg_log("button_glitch: StartTouch FIRED");
                     } else {
-                        dbg_echo("button_glitch: StartTouch fn is null (bad vtable index?)");
+                        dbg_log("button_glitch: StartTouch fn is null (bad vtable index?)");
                     }
                 } __except (EXCEPTION_EXECUTE_HANDLER) {
-                    dbg_echo("button_glitch: StartTouch SEH exception");
+                    dbg_log("button_glitch: StartTouch SEH exception");
                 }
             }
 
