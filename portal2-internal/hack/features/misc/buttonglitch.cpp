@@ -271,25 +271,47 @@ namespace hack::features::misc {
             // call StartTouch on sticky_button every tick while armed
             // try different vtable indices until one works without SEH exception
             if (sticky_button) {
-                int idx = start_touch_tried[start_touch_idx_pos];
-                __try {
-                    using fn_t = void(__thiscall*)(void*, void*);
-                    auto fn = util::mem::virtual_function<fn_t>(sticky_button, idx);
-                    if (fn) {
-                        fn(sticky_button, reinterpret_cast<void*>(server_local));
-                        dbg_logf("button_glitch: StartTouch FIRED on sticky %p using vtable index %i", sticky_button, idx);
-                        dbg_screenf("button_glitch: StartTouch index=%i OK", idx);
-                        // found working index, stick with it
-                        start_touch_index = idx;
-                    } else {
-                        dbg_logf("button_glitch: StartTouch fn is null at index %i", idx);
+                // safety: don't call StartTouch on the player itself
+                if (sticky_button == reinterpret_cast<c_base_entity*>(server_local)) {
+                    sticky_button = nullptr;
+                    dbg_log("button_glitch: sticky_button is player, cleared");
+                    dbg_screen("button_glitch: sticky cleared");
+                }
+                // safety: if player moved too far from sticky_button, clear it
+                else {
+                    const vec3_t sticky_origin = sticky_button->m_vecOrigin();
+                    const float dx = feet.x - sticky_origin.x;
+                    const float dy = feet.y - sticky_origin.y;
+                    const float dz = feet.z - sticky_origin.z;
+                    const float dist2d = std::sqrt(dx * dx + dy * dy);
+                    if (dist2d > 200.f) {
+                        sticky_button = nullptr;
+                        dbg_logf("button_glitch: sticky_button too far (%.1f), cleared", dist2d);
+                        dbg_screen("button_glitch: sticky cleared");
+                    }
+                }
+
+                if (sticky_button) {
+                    int idx = start_touch_tried[start_touch_idx_pos];
+                    __try {
+                        using fn_t = void(__thiscall*)(void*, void*);
+                        auto fn = util::mem::virtual_function<fn_t>(sticky_button, idx);
+                        if (fn) {
+                            fn(sticky_button, reinterpret_cast<void*>(server_local));
+                            dbg_logf("button_glitch: StartTouch FIRED on sticky %p using vtable index %i", sticky_button, idx);
+                            dbg_screenf("button_glitch: StartTouch index=%i OK", idx);
+                            // found working index, stick with it
+                            start_touch_index = idx;
+                        } else {
+                            dbg_logf("button_glitch: StartTouch fn is null at index %i", idx);
+                            // try next index on next tick
+                            start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
+                        }
+                    } __except (EXCEPTION_EXECUTE_HANDLER) {
+                        dbg_logf("button_glitch: StartTouch SEH exception at index %i on sticky %p", idx, sticky_button);
                         // try next index on next tick
                         start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
                     }
-                } __except (EXCEPTION_EXECUTE_HANDLER) {
-                    dbg_logf("button_glitch: StartTouch SEH exception at index %i on sticky %p", idx, sticky_button);
-                    // try next index on next tick
-                    start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
                 }
             }
         }
