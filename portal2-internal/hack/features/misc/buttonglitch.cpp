@@ -31,6 +31,10 @@ namespace hack::features::misc {
             return false;
         }
 
+        // forward declarations (dbg_log defined below after feet_on_button)
+        void dbg_log(const char* msg);
+        void dbg_logf(const char* fmt, ...);
+
         // geometric touch check: feet within the button plate footprint.
         // Also logs all buttons found with their coords/classes for debugging.
         bool feet_on_button(c_entitylist* entlist, c_base_player* local, c_base_entity** out_button = nullptr) {
