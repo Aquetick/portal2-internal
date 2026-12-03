@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdarg>
+#include <cmath>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -31,12 +32,21 @@ namespace hack::features::misc {
         }
 
         // geometric touch check: feet within the button plate footprint.
-        // entlist: which entity list to query (client for client-side, server for server-side).
+        // Also logs all buttons found with their coords/classes for debugging.
         bool feet_on_button(c_entitylist* entlist, c_base_player* local, c_base_entity** out_button = nullptr) {
             if (!entlist || !local)
                 return false;
 
             const vec3_t feet = local->m_vecOrigin();
+            const int flags = local->m_fFlags();
+            const bool onground = (flags & e_ent_flags::fl_onground) != 0;
+
+            // log player state once per call when armed
+            char pl_dbg[200];
+            std::snprintf(pl_dbg, sizeof(pl_dbg), "button_glitch: player origin=%.1f %.1f %.1f flags=%i onground=%i",
+                feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
+            dbg_log(pl_dbg);
+
             bool found = false;
 
             __try {
@@ -44,6 +54,23 @@ namespace hack::features::misc {
                     c_base_entity* e = entlist->get_client_entity(i);
                     if (!e || e == reinterpret_cast<c_base_entity*>(local))
                         continue;
+                    c_clientclass* cc = e->get_client_class();
+                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
+
+                    // log any entity with "button" in class name, regardless of distance
+                    if (class_has(cc, "button")) {
+                        const vec3_t o = e->m_vecOrigin();
+                        const float dx = feet.x - o.x;
+                        const float dy = feet.y - o.y;
+                        const float dz = feet.z - o.z;
+                        const float dist2d = std::sqrt(dx * dx + dy * dy);
+                        char btn_dbg[220];
+                        std::snprintf(btn_dbg, sizeof(btn_dbg),
+                            "button_glitch: button idx=%i class=%s origin=%.1f %.1f %.1f dist2d=%.1f dz=%.1f",
+                            i, classname, o.x, o.y, o.z, dist2d, dz);
+                        dbg_log(btn_dbg);
+                    }
+
                     if (!class_has(e->get_client_class(), "button"))
                         continue;
 
