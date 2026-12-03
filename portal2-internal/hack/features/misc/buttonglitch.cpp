@@ -159,7 +159,7 @@ namespace hack::features::misc {
     }
 
     // accessor for on-screen debug text (used by present overlay)
-    inline const std::vector<std::string>& button_glitch_debug_lines() {
+    const std::vector<std::string>& button_glitch_debug_lines() {
         return g_debug_lines;
     }
 

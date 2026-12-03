@@ -27,7 +27,7 @@ namespace hack::features::misc {
     } // namespace button_glitch_server
 
     // accessor for button glitch on-screen debug lines (used by present overlay)
-    inline const std::vector<std::string>& button_glitch_debug_lines();
+    const std::vector<std::string>& button_glitch_debug_lines();
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();
