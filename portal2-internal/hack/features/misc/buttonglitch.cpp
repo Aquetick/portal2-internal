@@ -250,7 +250,7 @@ namespace hack::features::misc {
         // rising edge: player just stepped onto something while glitch armed -> remember it as sticky
         if (touching && ent && !last_touching) {
             sticky_button = ent;
-            dbg_log("button_glitch: rising edge, sticky_button set to %p", sticky_button);
+            dbg_logf("button_glitch: rising edge, sticky_button set to %p", sticky_button);
             dbg_screen("button_glitch: sticky set");
         }
 
@@ -265,14 +265,14 @@ namespace hack::features::misc {
                 auto fn = util::mem::virtual_function<fn_t>(sticky_button, 22);
                 if (fn) {
                     fn(sticky_button, reinterpret_cast<void*>(server_local));
-                    dbg_log("button_glitch: StartTouch FIRED on sticky %p", sticky_button);
+                    dbg_logf("button_glitch: StartTouch FIRED on sticky %p", sticky_button);
                     dbg_screen("button_glitch: StartTouch on sticky");
                 } else {
                     dbg_log("button_glitch: StartTouch fn is null (bad vtable index?)");
                     dbg_screen("button_glitch: StartTouch fn is null");
                 }
             } __except (EXCEPTION_EXECUTE_HANDLER) {
-                dbg_log("button_glitch: StartTouch SEH exception on sticky %p", sticky_button);
+                dbg_logf("button_glitch: StartTouch SEH exception on sticky %p", sticky_button);
                 dbg_screen("button_glitch: StartTouch SEH exception");
             }
         }
