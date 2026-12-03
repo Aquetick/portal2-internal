@@ -51,6 +51,21 @@ namespace hack::features::misc {
                 feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
             dbg_log(pl_dbg);
 
+            static bool logged_all_classes = false;
+            if (!logged_all_classes) {
+                logged_all_classes = true;
+                for (int i = 0; i < 2048; ++i) {
+                    c_base_entity* e = entlist->get_client_entity(i);
+                    if (!e)
+                        continue;
+                    c_clientclass* cc = e->get_client_class();
+                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
+                    char cls_dbg[160];
+                    std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
+                    dbg_log(cls_dbg);
+                }
+            }
+
             bool found = false;
 
             __try {
