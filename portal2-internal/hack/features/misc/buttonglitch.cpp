@@ -12,12 +12,11 @@
 
 namespace hack::features::misc {
     namespace {
-        // case-insensitive substring match on the client class name.
-        // Returns false if cc or m_network_name is null/invalid - never crashes.
-        bool class_has(c_clientclass* cc, const char* sub) {
-            if (!cc || !cc->m_network_name)
+        // case-insensitive substring match on a C-string.
+        bool str_has(const char* s, const char* sub) {
+            if (!s || !sub)
                 return false;
-            for (const char* n = cc->m_network_name; *n; ++n) {
+            for (const char* n = s; *n; ++n) {
                 const char* a = n;
                 const char* b = sub;
                 while (*a && *b && std::tolower(static_cast<unsigned char>(*a)) == *b) {
@@ -28,18 +27,6 @@ namespace hack::features::misc {
                     return true;
             }
             return false;
-        }
-
-        // safely get class name, returns "?" on any fault
-        const char* safe_classname(c_clientclass* cc) {
-            if (!cc || !cc->m_network_name)
-                return "?";
-            __try {
-                if (cc->m_network_name[0] != '\0')
-                    return cc->m_network_name;
-            } __except (EXCEPTION_EXECUTE_HANDLER) {
-            }
-            return "?";
         }
 
         // forward declarations (dbg_log defined after feet_on_button)
@@ -68,9 +55,7 @@ namespace hack::features::misc {
                     c_base_entity* e = entlist->get_client_entity(i);
                     if (!e)
                         continue;
-                    c_clientclass* cc = nullptr;
-                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
-                    const char* classname = safe_classname(cc);
+                    const char* classname = e->get_classname();
                     char cls_dbg[160];
                     std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
                     dbg_log(cls_dbg);
@@ -88,14 +73,10 @@ namespace hack::features::misc {
                     if (!e || e == reinterpret_cast<c_base_entity*>(local))
                         continue;
 
-                    c_clientclass* cc = nullptr;
-                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
-                    const char* classname = safe_classname(cc);
+                    const char* classname = e->get_classname();
 
                     // only consider button classes
-                    if (!class_has(cc, "button") &&
-                        !class_has(cc, "prop_floor_button") &&
-                        !class_has(cc, "prop_under_button"))
+                    if (!str_has(classname, "button"))
                         continue;
 
                     const vec3_t o = e->m_vecOrigin();

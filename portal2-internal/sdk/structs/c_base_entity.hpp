@@ -23,6 +23,22 @@ public:
         return util::mem::virtual_function<c_clientclass*(__thiscall*)(void*)>(this, 2)(this);
     }
 
+    // CBaseEntity::GetClassname() — returns entity classname string (e.g. "prop_floor_button")
+    // vtable index 5 on most Source builds, SEH guarded.
+    const char* get_classname() {
+        using fn_t = const char*(__thiscall*)(void*);
+        auto fn = util::mem::virtual_function<fn_t>(this, 5);
+        if (fn) {
+            __try {
+                const char* name = fn(this);
+                if (name && name[0] != '\0')
+                    return name;
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
+        }
+        return "?";
+    }
+
     bool is_player() {
         return util::mem::virtual_function<bool(__thiscall*)(void*)>(this, 149)(this);
     }
