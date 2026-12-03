@@ -239,17 +239,19 @@ namespace hack::features::misc {
             dbg_log(dbg);
             dbg_screen(dbg);
 
-            // rising edge: player just stepped onto something while glitch armed
-            if (touching && ent && !last_touching) {
-                dbg_log("button_glitch: rising edge, calling StartTouch");
-                dbg_screen("button_glitch: rising edge, calling StartTouch");
+            // call StartTouch every tick while touching (not just rising edge)
+            // this keeps the button thinking the player is still on it,
+            // so EndTouch never fires and the button stays pressed
+            if (touching && ent) {
+                dbg_log("button_glitch: touching, calling StartTouch every tick");
+                dbg_screen("button_glitch: StartTouch every tick");
                 __try {
                     // CBaseEntity::StartTouch(CBaseEntity *pOther) — vtable index 22, SEH guarded
                     using fn_t = void(__thiscall*)(void*, void*);
                     auto fn = util::mem::virtual_function<fn_t>(ent, 22);
                     if (fn) {
                         fn(ent, reinterpret_cast<void*>(server_local));
-                        dbg_log("button_glitch: StartTouch FIRED");
+                        dbg_log("button_glitch: StartTouch FIRED (every tick)");
                         dbg_screen("button_glitch: StartTouch FIRED");
                     } else {
                         dbg_log("button_glitch: StartTouch fn is null (bad vtable index?)");
