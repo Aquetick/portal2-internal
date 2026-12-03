@@ -16,6 +16,7 @@ public:
     std::uint8_t m_pad4[0x4];         // impulse 0x08 (skip)
     ang_t m_vecViewAngles;            // 0x0c
     std::uint8_t m_pad8[0xc];         // abs view angles 0x18 .. buttons 0x24
+    std::uint8_t m_pad8b[0x8];        // buttons 0x24 + old buttons 0x28 (skip)
     float m_flForwardMove;            // 0x2c
     float m_flSideMove;               // 0x30
     float m_flUpMove;                 // 0x34
