@@ -25,17 +25,17 @@ namespace hack::features::misc {
         }
 
         // geometric touch check: feet within the button plate footprint.
-        // No netvars needed - origin offsets are universal.
-        bool feet_on_button(c_base_player* local, c_base_entity** out_button = nullptr) {
+        // entlist: which entity list to query (client for client-side, server for server-side).
+        bool feet_on_button(c_entitylist* entlist, c_base_player* local, c_base_entity** out_button = nullptr) {
+            if (!entlist || !local)
+                return false;
+
             const vec3_t feet = local->m_vecOrigin();
             bool found = false;
 
-            // fixed range + SEH guard: entity-list helpers are unproven
-            // for arbitrary indices, so a fault here must only mean
-            // "no detection this tick" - never a crash.
             __try {
                 for (int i = 0; i < 2048; ++i) {
-                    c_base_entity* e = portal::entitylist->get_client_entity(i);
+                    c_base_entity* e = entlist->get_client_entity(i);
                     if (!e || e == reinterpret_cast<c_base_entity*>(local))
                         continue;
                     if (!class_has(e->get_client_class(), "button"))
@@ -94,7 +94,7 @@ namespace hack::features::misc {
         }
 
         const bool onground = (local->m_fFlags() & e_ent_flags::fl_onground) != 0;
-        const bool touching = onground && feet_on_button(local);
+        const bool touching = onground && feet_on_button(portal::entitylist, local);
 
         if (touching) {
             button::touching = true;
@@ -128,22 +128,33 @@ namespace hack::features::misc {
         inline bool last_touching = false;
 
         void apply(c_move_data* move) {
-            if (!opts::button_glitch || !move)
+            if (!opts::button_glitch || !move) {
+                util::logger::debug("button_glitch_server: disabled or null move");
                 return;
+            }
 
             // only the local player's move data is authoritative on server
-            if (!portal::engine_client || !portal::global_vars)
+            if (!portal::engine_client || !portal::global_vars) {
+                util::logger::debug("button_glitch_server: no engine_client or global_vars");
                 return;
+            }
             int local_idx = portal::engine_client->get_local_player();
-            if (move->player_index() != local_idx)
+            if (move->player_index() != local_idx) {
+                util::logger::debug("button_glitch_server: player=%i != local=%i, skipping",
+                    move->player_index(), local_idx);
                 return;
+            }
 
-            if (!portal::players::local.get())
+            if (!portal::players::local.get()) {
+                util::logger::debug("button_glitch_server: no local player");
                 return;
+            }
 
             auto* local = portal::players::local.operator->();
-            if (!local)
+            if (!local) {
+                util::logger::debug("button_glitch_server: local player null");
                 return;
+            }
 
             // --- toggle mode: press once -> active until pressed again ---
             bool armed = true;
@@ -168,14 +179,20 @@ namespace hack::features::misc {
             if (!armed)
                 return;
 
-            // detect button under feet
+            // detect button under feet (use SERVER entity list - client one is wrong on server.dll)
             c_base_entity* btn = nullptr;
             bool touching = false;
-            __try {
-                touching = feet_on_button(local, &btn);
-            } __except (EXCEPTION_EXECUTE_HANDLER) {
-                touching = false;
-                btn = nullptr;
+            if (portal::server_entitylist) {
+                __try {
+                    touching = feet_on_button(portal::server_entitylist, local, &btn);
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                    touching = false;
+                    btn = nullptr;
+                }
+                util::logger::debug("button_glitch_server: player=%i armed=%i touching=%i btn=%p",
+                    move->player_index(), armed ? 1 : 0, touching ? 1 : 0, btn);
+            } else {
+                util::logger::warn("button_glitch_server: server_entitylist is null!");
             }
 
             // rising edge: player just stepped onto the button while glitch armed

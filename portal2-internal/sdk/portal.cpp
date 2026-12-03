@@ -109,6 +109,9 @@ namespace portal {
         engine_client = modules::engine.capture_interface<c_engine_client>("VEngineClient015");
         entitylist = modules::client.capture_interface<c_entitylist>("VClientEntityList003");
         hl_client = modules::client.capture_interface<c_hl_client>("VClient016");
+
+        // Reportal / button glitch: server-side entity list for server.dll ProcessMovement
+        server_entitylist = modules::server.capture_interface<c_entitylist>("VServerEntityList001");
         surface = modules::vguimatsurface.capture_interface<i_surface>("VGUI_Surface031");
         input_sys = modules::inputsystem.capture_interface<c_input_system>("InputSystemVersion001");
         input_stacksys = modules::inputsystem.capture_interface<c_input_stacksystem>("InputStackSystemVersion001");

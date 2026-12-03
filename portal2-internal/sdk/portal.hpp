@@ -54,6 +54,7 @@ namespace portal {
     inline IDirect3DDevice9* dx9;
     inline c_engine_client* engine_client;
     inline c_entitylist* entitylist;
+    inline c_entitylist* server_entitylist; // server.dll VServerEntityList001
     inline c_hl_client* hl_client;
     inline c_input* input;
     inline i_surface* surface;
