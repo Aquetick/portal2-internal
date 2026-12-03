@@ -85,7 +85,10 @@ namespace hack::features::misc {
         if (!armed) {
             // restore original movetype when deactivating
             if (noclip_ground_state::active && server_local) {
-                server_local->m_MoveType() = noclip_ground_state::original_move_type;
+                __try {
+                    server_local->set_move_type(noclip_ground_state::original_move_type);
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                }
                 noclip_ground_state::original_move_type = 1;
             }
             noclip_ground_state::active = false;
@@ -95,8 +98,15 @@ namespace hack::features::misc {
 
         // activate: save original movetype and set NOCLIP (8)
         if (!noclip_ground_state::active && server_local) {
-            noclip_ground_state::original_move_type = server_local->m_MoveType();
-            server_local->m_MoveType() = 8; // MOVETYPE_NOCLIP
+            __try {
+                noclip_ground_state::original_move_type = server_local->get_move_type();
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+                noclip_ground_state::original_move_type = 1;
+            }
+            __try {
+                server_local->set_move_type(8); // MOVETYPE_NOCLIP
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
         }
         noclip_ground_state::active = true;
 

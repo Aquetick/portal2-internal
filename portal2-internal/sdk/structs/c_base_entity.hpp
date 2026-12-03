@@ -56,4 +56,30 @@ public:
             }
         }
     }
+
+    // CBaseEntity::SetMoveType(MoveType_t) — vtable index varies by build, SEH guarded.
+    // MOVETYPE_WALK = 1, MOVETYPE_NOCLIP = 8
+    void set_move_type(int move_type) {
+        using fn_t = void(__thiscall*)(void*, int);
+        auto fn = util::mem::virtual_function<fn_t>(this, 45);
+        if (fn) {
+            __try {
+                fn(this, move_type);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
+        }
+    }
+
+    // CBaseEntity::GetMoveType() — vtable index varies by build, SEH guarded.
+    int get_move_type() {
+        using fn_t = int(__thiscall*)(void*);
+        auto fn = util::mem::virtual_function<fn_t>(this, 46);
+        if (fn) {
+            __try {
+                return fn(this);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
+        }
+        return 1;
+    }
 };
