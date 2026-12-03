@@ -8,12 +8,12 @@
 
 namespace hack::features::misc {
     // noclip_ground state
-    namespace noclip_ground {
+    namespace noclip_ground_state {
         inline bool active = false;
-        inline bool was_on_ground = false;
         inline float locked_z = 0.f;
         inline bool impulse_applied = false;
-    } // namespace noclip_ground
+        inline bool toggle_prev = false;
+    } // namespace noclip_ground_state
 
     // vector helpers (vec3_t / ang_t have no arithmetic operators)
     static inline vec3_t vec_sub(const vec3_t& a, const vec3_t& b) {
@@ -66,27 +66,21 @@ namespace hack::features::misc {
             const int key = opts::noclip_ground_key;
             bool key_down = (key > 0 && key < 256) &&
                             util::input::get(key).m_state != util::input::e_button_state::idle;
-            if (key_down && !noclip_ground::active)
-                noclip_ground::active = !noclip_ground::active;
-            // note: toggle_prev_down tracked inside this function via static
-            static bool toggle_prev = false;
-            bool key_down_now = (key > 0 && key < 256) &&
-                                util::input::get(key).m_state != util::input::e_button_state::idle;
-            if (key_down_now && !toggle_prev)
-                noclip_ground::active = !noclip_ground::active;
-            toggle_prev = key_down_now;
-            armed = noclip_ground::active;
+            if (key_down && !noclip_ground_state::toggle_prev)
+                noclip_ground_state::active = !noclip_ground_state::active;
+            noclip_ground_state::toggle_prev = key_down;
+            armed = noclip_ground_state::active;
         }
         else {
             const int key = opts::noclip_ground_key;
             armed = (key > 0 && key < 256) &&
                     util::input::get(key).m_state != util::input::e_button_state::idle;
-            noclip_ground::active = armed;
+            noclip_ground_state::active = armed;
         }
 
         if (!armed) {
-            noclip_ground::active = false;
-            noclip_ground::impulse_applied = false;
+            noclip_ground_state::active = false;
+            noclip_ground_state::impulse_applied = false;
             return;
         }
 
@@ -94,10 +88,8 @@ namespace hack::features::misc {
         vec3_t origin = move->m_vecAbsOrigin;
         vec3_t velocity = move->m_vecVelocity;
 
-        // check if on ground (flags from move data? we don't have direct access,
-        // but we can check if velocity.z is near 0 and player was on ground before)
-        // For now, apply impulse on rising edge of activation if on ground
-        if (!noclip_ground::impulse_applied) {
+        // apply impulse on rising edge of activation
+        if (!noclip_ground_state::impulse_applied) {
             // apply forward impulse in view direction
             vec3_t fwd;
             angle_horizontal_forward(move->m_vecViewAngles, fwd);
@@ -108,13 +100,13 @@ namespace hack::features::misc {
                 // small upward nudge to clear ground slightly
                 velocity.z = 50.f;
             }
-            noclip_ground::impulse_applied = true;
-            noclip_ground::locked_z = origin.z;
+            noclip_ground_state::impulse_applied = true;
+            noclip_ground_state::locked_z = origin.z;
         }
 
         // lock height: don't fall below locked_z
-        if (origin.z < noclip_ground::locked_z - 5.f) {
-            origin.z = noclip_ground::locked_z;
+        if (origin.z < noclip_ground_state::locked_z - 5.f) {
+            origin.z = noclip_ground_state::locked_z;
         }
 
         // zero out vertical velocity so we don't fly up or fall down
