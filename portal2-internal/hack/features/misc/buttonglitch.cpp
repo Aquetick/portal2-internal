@@ -124,9 +124,18 @@ namespace hack::features::misc {
     namespace button_glitch_server {
         inline bool toggle_active = false;
         inline bool toggle_prev_down = false;
+        inline c_base_entity* last_button = nullptr;
+        inline bool last_touching = false;
 
         void apply(c_move_data* move) {
             if (!opts::button_glitch || !move)
+                return;
+
+            // only the local player's move data is authoritative on server
+            if (!portal::engine_client || !portal::global_vars)
+                return;
+            int local_idx = portal::engine_client->get_local_player();
+            if (move->player_index() != local_idx)
                 return;
 
             if (!portal::players::local.get())
@@ -137,6 +146,7 @@ namespace hack::features::misc {
                 return;
 
             // --- toggle mode: press once -> active until pressed again ---
+            bool armed = true;
             if (opts::button_glitch_toggle) {
                 const int key = opts::button_glitch_key;
                 bool key_down = (key > 0 && key < 256) &&
@@ -146,28 +156,49 @@ namespace hack::features::misc {
                     toggle_active = !toggle_active;
 
                 toggle_prev_down = key_down;
-
-                if (!toggle_active)
-                    return;
+                armed = toggle_active;
             }
             else {
                 // hold mode: only while bind is held
                 const int key = opts::button_glitch_key;
-                bool key_down = (key > 0 && key < 256) &&
-                                util::input::get(key).m_state != util::input::e_button_state::idle;
-                if (!key_down)
-                    return;
+                armed = (key > 0 && key < 256) &&
+                        util::input::get(key).m_state != util::input::e_button_state::idle;
             }
+
+            if (!armed)
+                return;
 
             // detect button under feet
             c_base_entity* btn = nullptr;
-            if (!feet_on_button(local, &btn))
-                return;
+            bool touching = false;
+            __try {
+                touching = feet_on_button(local, &btn);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+                touching = false;
+                btn = nullptr;
+            }
 
-            // re-trigger StartTouch every tick so the server never registers
-            // EndTouch - the button stays pressed until another player steps on it.
-            if (btn)
-                btn->start_touch(reinterpret_cast<c_base_entity*>(local));
+            // rising edge: player just stepped onto the button while glitch armed
+            if (touching && btn && !last_touching) {
+                __try {
+                    // CBaseEntity::StartTouch(CBaseEntity *pOther)
+                    // guard by SEH: wrong vtable index only means "no stick this time"
+                    using fn_t = void(__thiscall*)(void*, void*);
+                    auto fn = util::mem::virtual_function<fn_t>(btn, 22);
+                    if (fn) {
+                        fn(btn, reinterpret_cast<void*>(local));
+                        util::logger::debug("button_glitch: StartTouch fired on button %p", btn);
+                    }
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                }
+            }
+
+            last_button = btn;
+            last_touching = touching;
+
+            // if we stepped off, clear cache
+            if (!touching)
+                last_button = nullptr;
         }
     } // namespace button_glitch_server
 } // namespace hack::features::misc
