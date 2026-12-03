@@ -13,6 +13,7 @@ namespace hack::features::misc {
         inline float locked_z = 0.f;
         inline bool impulse_applied = false;
         inline bool toggle_prev = false;
+        inline char original_move_type = 1; // MOVETYPE_WALK
     } // namespace noclip_ground_state
 
     // vector helpers (vec3_t / ang_t have no arithmetic operators)
@@ -78,11 +79,26 @@ namespace hack::features::misc {
             noclip_ground_state::active = armed;
         }
 
+        // get server-side player entity to change movetype
+        c_base_entity* server_local = portal::entitylist ? portal::entitylist->get_client_entity(local_idx) : nullptr;
+
         if (!armed) {
+            // restore original movetype when deactivating
+            if (noclip_ground_state::active && server_local) {
+                server_local->m_MoveType() = noclip_ground_state::original_move_type;
+                noclip_ground_state::original_move_type = 1;
+            }
             noclip_ground_state::active = false;
             noclip_ground_state::impulse_applied = false;
             return;
         }
+
+        // activate: save original movetype and set NOCLIP (8)
+        if (!noclip_ground_state::active && server_local) {
+            noclip_ground_state::original_move_type = server_local->m_MoveType();
+            server_local->m_MoveType() = 8; // MOVETYPE_NOCLIP
+        }
+        noclip_ground_state::active = true;
 
         // get player origin and velocity
         vec3_t origin = move->m_vecAbsOrigin;
@@ -104,7 +120,7 @@ namespace hack::features::misc {
             noclip_ground_state::locked_z = origin.z;
         }
 
-        // lock height: don't fall below locked_z
+        // lock height: don't fall below locked_z (noclip without flying up/down)
         if (origin.z < noclip_ground_state::locked_z - 5.f) {
             origin.z = noclip_ground_state::locked_z;
         }

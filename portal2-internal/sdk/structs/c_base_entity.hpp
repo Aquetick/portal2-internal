@@ -18,6 +18,7 @@ public:
     NETVAR(int, m_nModelIndex, 0x350);
     NETVAR(int, m_fEffects, 0xe8);
     NETVAR(int, m_iTeamNum, 0xec);
+    NETVAR(char, m_MoveType, 0x114); // CBaseEntity::m_MoveType, MOVETYPE_NOCLIP = 8
 
     c_clientclass* get_client_class() {
         return util::mem::virtual_function<c_clientclass*(__thiscall*)(void*)>(this, 2)(this);
