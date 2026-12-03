@@ -126,6 +126,12 @@ namespace portal {
         global_vars = modules::client.find_pattern("FF D0 8B 0D ?? ?? ?? ?? 8B 51 04 52").offset(4).self_get(2).ptr<c_global_vars>();
         prop_portal = modules::client.find_pattern("76 3A 8B 15").offset(4).self_get(2).ptr<c_prop_portal>();
 
+        // Reportal: capture GameMovement001 from server.dll and client.dll.
+        // EXPOSE_SINGLE_INTERFACE_GLOBALVAR returns the same g_GameMovement singleton
+        // used by the game, so VMT hooking is effective.
+        game_movement_server = modules::server.capture_interface<void*>("GameMovement001");
+        game_movement_client = modules::client.capture_interface<void*>("GameMovement001");
+
         _dump();
     }
 
@@ -147,6 +153,8 @@ namespace portal {
         DUMP(model_info);
         DUMP(global_vars);
         DUMP(prop_portal);
+        DUMP_NOSANITY(game_movement_server);
+        DUMP_NOSANITY(game_movement_client);
     }
 
     void initial() {

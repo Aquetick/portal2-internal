@@ -74,6 +74,15 @@ namespace opts {
     inline bool mat_ambient_light_enabled = false;
     inline constinit color_t mat_ambient_light_value = {0, 0, 0};
 
+    // reportal (portal speed boost) — gated by reportal_enabled
+    inline bool reportal_enabled = false;
+    inline int reportal_boost_key = 0x43; // C
+    inline int reportal_flat_mode = 0; // 0 = Flat (units), 1 = Multiplier
+    inline float reportal_flat_boost = 300.f; // units added to exit speed
+    inline float reportal_multiplier = 2.f; // ×2..×8 of current speed
+    inline bool reportal_reverse_enabled = false;
+    inline int reportal_reverse_key = 0x56; // V
+
     inline bool trails = false;
     inline constinit color_t trails_color = {255, 100, 255};
     inline float trails_life_time = 1.f;

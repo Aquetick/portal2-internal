@@ -28,4 +28,19 @@ public:
         } __except (EXCEPTION_EXECUTE_HANDLER) {
         }
     }
+
+    // VEngineClient::GetViewAngles (index 18) / SetViewAngles (index 19)
+    void get_view_angles(ang_t& angles) {
+        using fn_t = void(__thiscall*)(void*, ang_t&);
+        auto fn = util::mem::virtual_function<fn_t>(this, 18);
+        if (fn)
+            fn(this, angles);
+    }
+
+    void set_view_angles(const ang_t& angles) {
+        using fn_t = void(__thiscall*)(void*, const ang_t&);
+        auto fn = util::mem::virtual_function<fn_t>(this, 19);
+        if (fn)
+            fn(this, angles);
+    }
 };

@@ -88,6 +88,14 @@ namespace hack::cfg {
         push(&opts::custom_zoom_fov, "misc_custom_zoom_fov");
         push(&opts::custom_zoom_sens, "misc_custom_zoom_sens");
 
+        push(&opts::reportal_enabled, "reportal_enabled");
+        push(&opts::reportal_boost_key, "reportal_boost_key");
+        push(&opts::reportal_flat_mode, "reportal_flat_mode");
+        push(&opts::reportal_flat_boost, "reportal_flat_boost");
+        push(&opts::reportal_multiplier, "reportal_multiplier");
+        push(&opts::reportal_reverse_enabled, "reportal_reverse_enabled");
+        push(&opts::reportal_reverse_key, "reportal_reverse_key");
+
         push_chams(&opts::portal_gun_chams, "portal_gun_chams");
         push_chams(&opts::chell_chams, "chell_chams");
         push_chams(&opts::wheatley_chams, "wheatley_chams");

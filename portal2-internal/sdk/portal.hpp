@@ -69,6 +69,10 @@ namespace portal {
     inline c_global_vars* global_vars;
     inline c_prop_portal* prop_portal;
 
+    // GameMovement001 interface singletons (one per module that hosts movement code)
+    inline void* game_movement_server = nullptr; // server.dll
+    inline void* game_movement_client = nullptr; // client.dll
+
     void _capture();
     void _dump();
 

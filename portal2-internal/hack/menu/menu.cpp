@@ -659,29 +659,21 @@ namespace hack::menu {
             player_colors(c, kCol2W, "PLAYER 1", &opts::portal_colors[0], "p1");
             player_colors(e, kCol1W, "PLAYER 2", &opts::portal_colors[1], "p2");
 
-            card(d, f, ImVec2(kCol2W, kCardH), "PREVIEW");
-            text(d, f + ImVec2(14.f, 12.f), col_text_faint, "LIVE PORTAL COLORS", kTextCaption);
+            card(d, f, ImVec2(kCol2W, kCardH), "REPORTAL");
+            toggle_row(d, f, kCol2W, 0, "reportal_enabled", "Enabled", &opts::reportal_enabled);
 
-            const auto portal = [&](float cx, const color_t& color, const char* label) {
-                const ImVec2 center(cx, f.y + 92.f);
-                for (int i = 3; i >= 1; --i) {
-                    const float grow = i * 5.f;
-                    d->AddRectFilled(ImVec2(center.x - 20.f - grow, center.y - 44.f - grow), ImVec2(center.x + 20.f + grow, center.y + 44.f + grow),
-                                     IM_COL32(color.r, color.g, color.b, 16), 20.f + grow);
-                }
-                d->AddRectFilled(ImVec2(center.x - 20.f, center.y - 44.f), ImVec2(center.x + 20.f, center.y + 44.f), IM_COL32(color.r, color.g, color.b, 255), 20.f);
-                d->AddRectFilled(ImVec2(center.x - 12.f, center.y - 33.f), ImVec2(center.x + 12.f, center.y + 33.f), IM_COL32(255, 255, 255, 34), 12.f);
+            static const char* const reportal_modes[] = { "Flat", "Multiplier" };
+            select_row(d, f, kCol2W, 1, "reportal_mode", "Mode", &opts::reportal_flat_mode, reportal_modes, 2);
 
-                char hex[32]{};
-                snprintf(hex, sizeof(hex), "#%02X%02X%02X", color.r, color.g, color.b);
-                const float lw = font_regular->CalcTextSizeA(kTextControl, FLT_MAX, 0.f, label).x;
-                text_y(d, center.x - lw * 0.5f, center.y + 54.f, 18.f, col_text_muted, label, kTextControl);
-                const float hw = font_regular->CalcTextSizeA(kTextSmall, FLT_MAX, 0.f, hex).x;
-                text_y(d, center.x - hw * 0.5f, center.y + 72.f, 18.f, col_text_faint, hex, kTextSmall);
-            };
-
-            portal(f.x + kCol2W * 0.30f, opts::portal_colors[0].m_portal_1, "P1 / Blue");
-            portal(f.x + kCol2W * 0.70f, opts::portal_colors[0].m_portal_2, "P1 / Orange");
+            if (opts::reportal_flat_mode == 0) {
+                slider_row(d, f, kCol2W, 2, "reportal_flat_boost", "Boost (units)", &opts::reportal_flat_boost, 0.f, 2000.f, "%.0f");
+            }
+            else {
+                slider_row(d, f, kCol2W, 2, "reportal_multiplier", "Multiplier", &opts::reportal_multiplier, 2.f, 8.f, "%.1f");
+            }
+            key_row(d, f, kCol2W, 3, "reportal_boost_key", "Boost key", &opts::reportal_boost_key);
+            toggle_row(d, f, kCol2W, 4, "reportal_reverse_enabled", "Reverse enabled", &opts::reportal_reverse_enabled);
+            key_row(d, f, kCol2W, 5, "reportal_reverse_key", "Reverse key", &opts::reportal_reverse_key);
         }
 
         void page_visuals(ImDrawList* d, ImVec2 b) {

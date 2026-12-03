@@ -1,5 +1,6 @@
 #pragma once
 #include "sdk/portal.hpp"
+#include "sdk/structs/c_move_data.hpp"
 #include <optional>
 
 namespace hack::features::misc {
@@ -23,6 +24,12 @@ namespace hack::features::misc {
     bool custom_zoom_zoomed();
     void quick_points();
     void render_tweaks();
+
+    // reportal (portal speed boost) — applied in ProcessMovement hooks
+    namespace reportal {
+        void begin(c_move_data* move);
+        void apply(c_move_data* move);
+    } // namespace reportal
 
     // present (overlay)
     //
