@@ -194,14 +194,14 @@ namespace hack::features::misc {
                 return;
             }
 
-            if (!portal::server_entitylist) {
-                dbg_log("button_glitch: server_entitylist is null!");
-                dbg_screen("button_glitch: server_entitylist is null!");
+            if (!portal::entitylist) {
+                dbg_log("button_glitch: entitylist is null!");
+                dbg_screen("button_glitch: entitylist is null!");
                 return;
             }
 
-            // get the server-side player entity (client one is wrong on server.dll)
-            c_base_entity* server_local = portal::server_entitylist->get_client_entity(local_idx);
+            // get the server-side player entity (on host, client entitylist sees server entities too)
+            c_base_entity* server_local = portal::entitylist->get_client_entity(local_idx);
             if (!server_local) {
                 dbg_log("button_glitch: server_local is null!");
                 dbg_screen("button_glitch: server_local is null!");
@@ -236,11 +236,11 @@ namespace hack::features::misc {
             dbg_log("button_glitch: armed, scanning for button");
             dbg_screen("button_glitch: armed, scanning for button");
 
-            // detect button under feet (use SERVER entity list)
+            // detect button under feet (use client entitylist - sees server entities on host)
             c_base_entity* btn = nullptr;
             bool touching = false;
             __try {
-                touching = feet_on_button(portal::server_entitylist, reinterpret_cast<c_base_player*>(server_local), &btn);
+                touching = feet_on_button(portal::entitylist, reinterpret_cast<c_base_player*>(server_local), &btn);
             } __except (EXCEPTION_EXECUTE_HANDLER) {
                 touching = false;
                 btn = nullptr;
