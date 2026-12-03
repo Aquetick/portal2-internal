@@ -745,8 +745,8 @@ namespace hack::menu {
             toggle_row(d, c, kCol2W, 1, "button_glitch_hold", "Hold to use", &opts::button_glitch_hold);
             toggle_row(d, c, kCol2W, 2, "button_glitch_toggle", "Toggle mode", &opts::button_glitch_toggle);
             key_row(d, c, kCol2W, 3, "button_glitch_key", "Activation key", &opts::button_glitch_key);
-            int_slider_row(d, c, kCol2W, 4, "button_ticks", "Touch ticks", &opts::button_touch_ticks, 1, 5);
-            info_row(d, c, kCol2W, 5, "Mode", "server-side sticky");
+            info_row(d, c, kCol2W, 4, "Mode", "server-side sticky");
+            info_row(d, c, kCol2W, 5, "Usage", "hold bind + walk on button");
 
             card(d, e, ImVec2(kCol1W, kCardH), "PRACTICE");
             key_row(d, e, kCol1W, 0, "quicksave_key", "Quick save key", &opts::quicksave_key);

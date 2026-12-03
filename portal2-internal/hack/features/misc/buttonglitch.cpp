@@ -143,14 +143,8 @@ namespace hack::features::misc {
             button::touch_ticks = 0;
         }
 
-        int n = opts::button_touch_ticks;
-        if (n < 1)
-            n = 1;
-        else if (n > 5)
-            n = 5;
-
-        if (armed && touching && button::touch_ticks >= n)
-            cmd->m_buttons |= e_cmd_buttons::in_jump;
+        // NOTE: client-side no longer forces in_jump - server-side StartTouch
+        // handles making the button sticky. This prevents unwanted jumping.
     }
 
     // accessor for on-screen debug text (used by present overlay)
