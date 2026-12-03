@@ -202,21 +202,30 @@ void apply(c_move_data* move) {
     // REVERSE mode: exit back out of the portal entered
     // -----------------------------------------------------------------------
     if (reverse_held) {
-        // restore pre-teleport origin / view / move angles
+        // restore pre-teleport origin (back at the entry portal)
         move->m_vecAbsOrigin = g_pre.origin;
         move->m_vecViewAngles = g_pre.view_angles;
         move->m_vecAngles = g_pre.view_angles;
 
-        // velocity opposite to entry direction
+        // determine reverse direction: away from the portal surface.
+        // For a floor portal (entry is mostly horizontal) -> launch straight up.
+        // For other cases -> go back along the entry vector.
         vec3_t reverse_dir{ 0.f, 0.f, 0.f };
-        if (entry_speed > 50.f && vec_normalize(g_pre.velocity, reverse_dir)) {
-            reverse_dir = { -reverse_dir.x, -reverse_dir.y, -reverse_dir.z };
+        float entry_speed = vec_len(g_pre.velocity);
+
+        vec3_t entry_dir;
+        if (vec_normalize(g_pre.velocity, entry_dir)) {
+            const float horizontal = std::sqrt(entry_dir.x * entry_dir.x + entry_dir.y * entry_dir.y);
+            if (horizontal > 0.707f) { // mostly horizontal (>45 deg from vertical) -> floor portal
+                reverse_dir = { 0.f, 0.f, 1.f }; // straight up
+            }
+            else {
+                reverse_dir = { -entry_dir.x, -entry_dir.y, -entry_dir.z };
+            }
         }
         else {
-            // fallback: -forward(pre_view)
-            vec3_t fwd;
-            angle_forward(g_pre.view_angles, fwd);
-            reverse_dir = { -fwd.x, -fwd.y, -fwd.z };
+            // no meaningful entry velocity -> straight up fallback
+            reverse_dir = { 0.f, 0.f, 1.f };
         }
 
         float rev_speed = entry_speed;
