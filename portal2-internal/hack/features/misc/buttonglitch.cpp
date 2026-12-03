@@ -55,8 +55,7 @@ namespace hack::features::misc {
         }
 
         // find any entity under the player's feet within k_scan_radius units.
-        // Only counts entities very close (dz within +/-5) so we only catch
-        // buttons directly under the player, not nearby objects.
+        // No class name filtering - only geometric check, no unsafe pointer access.
         bool entity_under_feet(c_entitylist* entlist, c_base_player* local, c_base_entity** out_entity = nullptr) {
             if (!entlist || !local)
                 return false;
@@ -69,22 +68,6 @@ namespace hack::features::misc {
             std::snprintf(pl_dbg, sizeof(pl_dbg), "button_glitch: player origin=%.1f %.1f %.1f flags=%i onground=%i",
                 feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
             dbg_log(pl_dbg);
-
-            static bool logged_all_classes = false;
-            if (!logged_all_classes) {
-                logged_all_classes = true;
-                for (int i = 0; i < 2048; ++i) {
-                    c_base_entity* e = entlist->get_client_entity(i);
-                    if (!e)
-                        continue;
-                    c_clientclass* cc = nullptr;
-                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
-                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
-                    char cls_dbg[160];
-                    std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
-                    dbg_log(cls_dbg);
-                }
-            }
 
             const float k_scan_radius = 25.f; // tight radius - only entities right under feet
             const float k_scan_radius_sq = k_scan_radius * k_scan_radius;
