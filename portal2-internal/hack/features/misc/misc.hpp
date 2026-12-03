@@ -20,14 +20,8 @@ namespace hack::features::misc {
     void portal_any_surface();
     void edge_jump(c_usercmd* cmd);
     void jump_tracker(c_usercmd* cmd);
-    void button_glitch(c_usercmd* cmd);
-    // server-side button glitch (runs inside ProcessMovement on server.dll)
-    namespace button_glitch_server {
-        void apply(c_move_data* move);
-    } // namespace button_glitch_server
-
-    // accessor for button glitch on-screen debug lines (used by present overlay)
-    const std::vector<std::string>& button_glitch_debug_lines();
+    // noclip_ground (noclip without flying) — applied in ProcessMovement hooks
+    void noclip_ground(c_move_data* move);
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();
@@ -70,7 +64,6 @@ namespace hack::features::misc {
         portal_any_surface();
         edge_jump(cmd);
         jump_tracker(cmd);
-        button_glitch(cmd);
         custom_zoom();
         quick_points();
         render_tweaks();

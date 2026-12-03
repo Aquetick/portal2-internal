@@ -100,17 +100,6 @@ namespace hack::hooks::hooked {
             cfg::apply_rainbow();
             features::present();
 
-            // on-screen debug overlay for button glitch (red text, top-left)
-            const auto& dbg_lines = features::misc::button_glitch_debug_lines();
-            if (!dbg_lines.empty()) {
-                auto* draw_list = ImGui::GetForegroundDrawList();
-                ImVec2 pos(10.f, 10.f);
-                for (const auto& line : dbg_lines) {
-                    draw_list->AddText(ImVec2(pos.x, pos.y), IM_COL32(255, 0, 0, 255), line.c_str());
-                    pos.y += 16.f;
-                }
-            }
-
             menu::render();
 
             ImGui::EndFrame();

@@ -8,6 +8,7 @@ namespace hack::hooks::hooked {
         o(portal::game_movement_server, player, move);
         features::misc::reportal::apply(move);
         // button_glitch_server::apply(move); — disabled due to game crash on StartTouch call
+        features::misc::noclip_ground(move);
     }
 
     void __stdcall process_movement_client(void* player, c_move_data* move) {

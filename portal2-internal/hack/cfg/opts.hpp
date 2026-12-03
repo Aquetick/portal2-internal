@@ -68,6 +68,13 @@ namespace opts {
     inline bool button_glitch_toggle = false; // toggle mode: press once, buttons stay active
     inline int button_touch_ticks = 1; // auto step off after N ticks touching (1..5)
 
+    // noclip_ground (noclip without flying) — gated by noclip_ground_enabled
+    inline bool noclip_ground_enabled = false;
+    inline int noclip_ground_key = 0x42; // B
+    inline bool noclip_ground_hold = true; // hold to use
+    inline bool noclip_ground_toggle = false; // toggle mode
+    inline float noclip_ground_jump_impulse = 200.f; // forward impulse on activation
+
     inline bool custom_zoom = false;
     inline int custom_zoom_key = 0x04; // middle mouse (mouse wheel click)
     inline float custom_zoom_fov = 30.f; // target FOV while zoomed
