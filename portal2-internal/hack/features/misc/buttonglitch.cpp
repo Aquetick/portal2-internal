@@ -55,8 +55,8 @@ namespace hack::features::misc {
         }
 
         // find any entity under the player's feet within k_scan_radius units.
-        // No class name filtering - class name reading is unreliable on server side.
-        // Returns the first non-player entity found nearby.
+        // Only counts entities very close (dz within +/-5) so we only catch
+        // buttons directly under the player, not nearby objects.
         bool entity_under_feet(c_entitylist* entlist, c_base_player* local, c_base_entity** out_entity = nullptr) {
             if (!entlist || !local)
                 return false;
@@ -70,7 +70,23 @@ namespace hack::features::misc {
                 feet.x, feet.y, feet.z, flags, onground ? 1 : 0);
             dbg_log(pl_dbg);
 
-            const float k_scan_radius = 40.f; // button footprint size
+            static bool logged_all_classes = false;
+            if (!logged_all_classes) {
+                logged_all_classes = true;
+                for (int i = 0; i < 2048; ++i) {
+                    c_base_entity* e = entlist->get_client_entity(i);
+                    if (!e)
+                        continue;
+                    c_clientclass* cc = nullptr;
+                    __try { cc = e->get_client_class(); } __except (EXCEPTION_EXECUTE_HANDLER) { cc = nullptr; }
+                    const char* classname = cc && cc->m_network_name ? cc->m_network_name : "?";
+                    char cls_dbg[160];
+                    std::snprintf(cls_dbg, sizeof(cls_dbg), "button_glitch: entity idx=%i class=%s", i, classname);
+                    dbg_log(cls_dbg);
+                }
+            }
+
+            const float k_scan_radius = 25.f; // tight radius - only entities right under feet
             const float k_scan_radius_sq = k_scan_radius * k_scan_radius;
 
             bool found = false;
@@ -88,7 +104,7 @@ namespace hack::features::misc {
                     const float dist2d_sq = dx * dx + dy * dy;
                     if (dist2d_sq > k_scan_radius_sq)
                         continue;
-                    if (dz < -8.f || dz > 34.f)
+                    if (dz < -5.f || dz > 5.f) // button must be at foot level
                         continue;
 
                     char ent_dbg[220];
@@ -226,7 +242,7 @@ namespace hack::features::misc {
             // persistent sticky button entity - remains set until bind released/toggle off
             static c_base_entity* sticky_button = nullptr;
             // try different vtable indices for StartTouch (20-24)
-            static int start_touch_index = 22;
+            static int start_touch_index = 20;
             static int start_touch_tried[5] = { 20, 21, 22, 23, 24 };
             static int start_touch_idx_pos = 0;
 
@@ -244,7 +260,7 @@ namespace hack::features::misc {
             dbg_log("button_glitch: armed, scanning for entity under feet");
             dbg_screen("button_glitch: armed, scanning for entity under feet");
 
-            // detect any entity under feet (within 40 units)
+            // detect any entity under feet (within 25 units, dz within +/-5)
             c_base_entity* ent = nullptr;
             bool touching = false;
             __try {
@@ -264,57 +280,30 @@ namespace hack::features::misc {
                 sticky_button = ent;
                 dbg_logf("button_glitch: rising edge, sticky_button set to %p", sticky_button);
                 dbg_screen("button_glitch: sticky set");
+
+                // call StartTouch ONE TIME on the sticky button to make it stay pressed
+                __try {
+                    using fn_t = void(__thiscall*)(void*, void*);
+                    auto fn = util::mem::virtual_function<fn_t>(sticky_button, start_touch_index);
+                    if (fn) {
+                        fn(sticky_button, reinterpret_cast<void*>(server_local));
+                        dbg_logf("button_glitch: StartTouch FIRED on sticky %p using index %i", sticky_button, start_touch_index);
+                        dbg_screenf("button_glitch: StartTouch index=%i OK", start_touch_index);
+                    } else {
+                        dbg_logf("button_glitch: StartTouch fn is null at index %i", start_touch_index);
+                        dbg_screenf("button_glitch: StartTouch fn null idx=%i", start_touch_index);
+                        // try next index
+                        start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
+                    }
+                } __except (EXCEPTION_EXECUTE_HANDLER) {
+                    dbg_logf("button_glitch: StartTouch SEH exception at index %i on sticky %p", start_touch_index, sticky_button);
+                    dbg_screenf("button_glitch: StartTouch SEH idx=%i", start_touch_index);
+                    // try next index
+                    start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
+                }
             }
 
             last_touching = touching;
-
-            // call StartTouch on sticky_button every tick while armed
-            // try different vtable indices until one works without SEH exception
-            if (sticky_button) {
-                // safety: don't call StartTouch on the player itself
-                if (sticky_button == reinterpret_cast<c_base_entity*>(server_local)) {
-                    sticky_button = nullptr;
-                    dbg_log("button_glitch: sticky_button is player, cleared");
-                    dbg_screen("button_glitch: sticky cleared");
-                }
-                // safety: if player moved too far from sticky_button, clear it
-                else {
-                    const vec3_t feet = server_local->m_vecOrigin();
-                    const vec3_t sticky_origin = sticky_button->m_vecOrigin();
-                    const float dx = feet.x - sticky_origin.x;
-                    const float dy = feet.y - sticky_origin.y;
-                    const float dz = feet.z - sticky_origin.z;
-                    const float dist2d = std::sqrt(dx * dx + dy * dy);
-                    if (dist2d > 200.f) {
-                        sticky_button = nullptr;
-                        dbg_logf("button_glitch: sticky_button too far (%.1f), cleared", dist2d);
-                        dbg_screen("button_glitch: sticky cleared");
-                    }
-                }
-
-                if (sticky_button) {
-                    int idx = start_touch_tried[start_touch_idx_pos];
-                    __try {
-                        using fn_t = void(__thiscall*)(void*, void*);
-                        auto fn = util::mem::virtual_function<fn_t>(sticky_button, idx);
-                        if (fn) {
-                            fn(sticky_button, reinterpret_cast<void*>(server_local));
-                            dbg_logf("button_glitch: StartTouch FIRED on sticky %p using vtable index %i", sticky_button, idx);
-                            dbg_screenf("button_glitch: StartTouch index=%i OK", idx);
-                            // found working index, stick with it
-                            start_touch_index = idx;
-                        } else {
-                            dbg_logf("button_glitch: StartTouch fn is null at index %i", idx);
-                            // try next index on next tick
-                            start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
-                        }
-                    } __except (EXCEPTION_EXECUTE_HANDLER) {
-                        dbg_logf("button_glitch: StartTouch SEH exception at index %i on sticky %p", idx, sticky_button);
-                        // try next index on next tick
-                        start_touch_idx_pos = (start_touch_idx_pos + 1) % 5;
-                    }
-                }
-            }
         }
     } // namespace button_glitch_server
 } // namespace hack::features::misc
