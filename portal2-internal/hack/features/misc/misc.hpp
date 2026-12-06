@@ -49,19 +49,6 @@ namespace hack::features::misc {
                 return false;
         }
 
-        // console / chat must not be visible: try IsConsoleVisible via vtable (indices vary by build)
-        using is_console_visible_t = bool(__thiscall*)(void*);
-        for (int idx : {91, 94, 95, 96}) {
-            auto fn = util::mem::virtual_function<is_console_visible_t>(portal::engine_client, idx);
-            if (fn) {
-                __try {
-                    if (fn(portal::engine_client))
-                        return false;
-                } __except (EXCEPTION_EXECUTE_HANDLER) {
-                }
-            }
-        }
-
         return true;
     }
     // expose zoom state as accessor (defined in customzoom.cpp)
