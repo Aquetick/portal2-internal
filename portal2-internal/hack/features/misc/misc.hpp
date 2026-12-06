@@ -50,6 +50,15 @@ namespace hack::features::misc {
         inline bool has_result = false;
     } // namespace jump
 
+    // button glitch state (removed feature, kept for speedometer overlay debug)
+    //
+    namespace button {
+        inline bool touching = false;
+        inline int touch_ticks = 0;
+        inline int last_touch_ticks = 0;
+        inline bool has_last_touch = false;
+    } // namespace button
+
     inline void create_move(c_usercmd* cmd) {
         autostrafer(cmd);
         bhop(cmd);
