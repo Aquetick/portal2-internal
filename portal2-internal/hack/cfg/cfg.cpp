@@ -79,16 +79,11 @@ namespace hack::cfg {
         push(&opts::edgejump_key, "misc_edgejump_key");
         push(&opts::fullbright, "misc_fullbright");
         push(&opts::nofog, "misc_nofog");
-        push(&opts::button_glitch_hold, "misc_button_glitch_hold");
-        push(&opts::button_glitch_key, "misc_button_glitch_key");
-        push(&opts::button_glitch_toggle, "misc_button_glitch_toggle");
-        push(&opts::button_touch_ticks, "misc_button_touch_ticks");
+        push(&opts::air_dash_enabled, "air_dash_enabled");
+        push(&opts::air_dash_key, "air_dash_key");
+        push(&opts::air_dash_impulse, "air_dash_impulse");
+        push(&opts::air_dash_cooldown_ticks, "air_dash_cooldown_ticks");
 
-        push(&opts::noclip_ground_enabled, "noclip_ground_enabled");
-        push(&opts::noclip_ground_key, "noclip_ground_key");
-        push(&opts::noclip_ground_hold, "noclip_ground_hold");
-        push(&opts::noclip_ground_toggle, "noclip_ground_toggle");
-        push(&opts::noclip_ground_jump_impulse, "noclip_ground_jump_impulse");
         push(&opts::custom_zoom, "misc_custom_zoom");
         push(&opts::custom_zoom_key, "misc_custom_zoom_key");
         push(&opts::custom_zoom_fov, "misc_custom_zoom_fov");

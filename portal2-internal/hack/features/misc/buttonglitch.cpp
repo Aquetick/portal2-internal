@@ -1,2 +1,1 @@
-// button_glitch removed - replaced by noclip_ground
-// kept as empty file to avoid vcxproj changes
+// noclip_ground and button_glitch removed - replaced by air_dash

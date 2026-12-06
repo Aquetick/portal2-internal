@@ -740,13 +740,13 @@ namespace hack::menu {
             info_row(d, a, kCol1W, 4, "Renderer", "present overlay");
             info_row(d, a, kCol1W, 5, "Toggle", "instant");
 
-            card(d, c, ImVec2(kCol2W, kCardH), "NOCLIP GROUND");
-            toggle_row(d, c, kCol2W, 0, "noclip_ground_enabled", "Enabled", &opts::noclip_ground_enabled);
-            toggle_row(d, c, kCol2W, 1, "noclip_ground_hold", "Hold to use", &opts::noclip_ground_hold);
-            toggle_row(d, c, kCol2W, 2, "noclip_ground_toggle", "Toggle mode", &opts::noclip_ground_toggle);
-            key_row(d, c, kCol2W, 3, "noclip_ground_key", "Activation key", &opts::noclip_ground_key);
-            slider_row(d, c, kCol2W, 4, "noclip_ground_impulse", "Jump impulse", &opts::noclip_ground_jump_impulse, 0.f, 1000.f, "%.0f");
-            info_row(d, c, kCol2W, 5, "Mode", "noclip without flying");
+            card(d, c, ImVec2(kCol2W, kCardH), "AIR DASH");
+            toggle_row(d, c, kCol2W, 0, "air_dash_enabled", "Enabled", &opts::air_dash_enabled);
+            key_row(d, c, kCol2W, 1, "air_dash_key", "Dash key", &opts::air_dash_key);
+            slider_row(d, c, kCol2W, 2, "air_dash_impulse", "Dash impulse", &opts::air_dash_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, c, kCol2W, 3, "air_dash_cooldown", "Cooldown (ticks)", &opts::air_dash_cooldown_ticks, 0, 30);
+            info_row(d, c, kCol2W, 4, "Mode", "dash in view direction");
+            info_row(d, c, kCol2W, 5, "Usage", "single tap");
 
             card(d, e, ImVec2(kCol1W, kCardH), "PRACTICE");
             key_row(d, e, kCol1W, 0, "quicksave_key", "Quick save key", &opts::quicksave_key);

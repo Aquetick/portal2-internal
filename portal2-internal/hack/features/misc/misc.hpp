@@ -20,8 +20,9 @@ namespace hack::features::misc {
     void portal_any_surface();
     void edge_jump(c_usercmd* cmd);
     void jump_tracker(c_usercmd* cmd);
-    // noclip_ground (noclip without flying) — applied in ProcessMovement hooks
-    void noclip_ground(c_move_data* move);
+    // air dash — dash in view direction on key press (create-move)
+    void air_dash(c_usercmd* cmd);
+    void air_dash_apply(c_move_data* move);
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();
@@ -49,21 +50,13 @@ namespace hack::features::misc {
         inline bool has_result = false;
     } // namespace jump
 
-    // button glitch helper state (detector writes, overlay reads)
-    //
-    namespace button {
-        inline bool touching = false;
-        inline int touch_ticks = 0;
-        inline int last_touch_ticks = 0;
-        inline bool has_last_touch = false;
-    } // namespace button
-
     inline void create_move(c_usercmd* cmd) {
         autostrafer(cmd);
         bhop(cmd);
         portal_any_surface();
         edge_jump(cmd);
         jump_tracker(cmd);
+        air_dash(cmd);
         custom_zoom();
         quick_points();
         render_tweaks();

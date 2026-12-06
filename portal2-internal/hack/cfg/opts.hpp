@@ -63,17 +63,11 @@ namespace opts {
     inline bool fullbright = false;
     inline bool nofog = false;
     inline bool button_glitch = false;
-    inline bool button_glitch_hold = true;
-    inline int button_glitch_key = 0x42; // B
-    inline bool button_glitch_toggle = false; // toggle mode: press once, buttons stay active
-    inline int button_touch_ticks = 1; // auto step off after N ticks touching (1..5)
-
-    // noclip_ground (noclip without flying) — gated by noclip_ground_enabled
-    inline bool noclip_ground_enabled = false;
-    inline int noclip_ground_key = 0x42; // B
-    inline bool noclip_ground_hold = true; // hold to use
-    inline bool noclip_ground_toggle = false; // toggle mode
-    inline float noclip_ground_jump_impulse = 200.f; // forward impulse on activation
+    // air dash — dash in view direction on key press (single tap, not hold)
+    inline bool air_dash_enabled = false;
+    inline int air_dash_key = 0x42; // B
+    inline float air_dash_impulse = 600.f; // dash speed in units/s
+    inline int air_dash_cooldown_ticks = 10; // cooldown in ticks (0 = no cooldown)
 
     inline bool custom_zoom = false;
     inline int custom_zoom_key = 0x04; // middle mouse (mouse wheel click)
