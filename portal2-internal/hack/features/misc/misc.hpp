@@ -28,6 +28,8 @@ namespace hack::features::misc {
     void backward_boost(c_usercmd* cmd);
     void forward_boost_apply(c_move_data* move);
     void backward_boost_apply(c_move_data* move);
+    // returns true when movement bindings (B/R/Z) should be allowed to fire
+    bool can_use_movement_bindings();
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();

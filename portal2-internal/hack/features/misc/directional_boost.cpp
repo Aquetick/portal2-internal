@@ -1,10 +1,13 @@
 #include "misc.hpp"
 
 #include "hack/cfg/opts.hpp"
+#include "menu/menu.hpp"
+#include "sdk/interfaces/c_engine_client.hpp"
 #include "sdk/structs/c_move_data.hpp"
 #include "sdk/portal.hpp"
 #include "util/input/input.hpp"
 #include <cmath>
+#include <Windows.h>
 
 namespace hack::features::misc {
 
@@ -45,9 +48,12 @@ void forward_boost(c_usercmd* cmd) {
     if (!opts::forward_boost_enabled)
         return;
 
-    const int key = opts::forward_boost_key;
-    if (key < 1 || key > 255)
-        return;
+        if (!can_use_movement_bindings())
+            return;
+
+        const int key = opts::forward_boost_key;
+        if (key < 1 || key > 255)
+            return;
 
     bool key_down = util::input::get(key).m_state != util::input::e_button_state::idle;
 
@@ -75,7 +81,10 @@ void backward_boost(c_usercmd* cmd) {
     if (!opts::backward_boost_enabled)
         return;
 
-    const int key = opts::backward_boost_key;
+        if (!can_use_movement_bindings())
+            return;
+
+        const int key = opts::backward_boost_key;
     if (key < 1 || key > 255)
         return;
 

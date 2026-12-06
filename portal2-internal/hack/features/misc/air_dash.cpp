@@ -1,14 +1,46 @@
 #include "misc.hpp"
 
 #include "hack/cfg/opts.hpp"
+#include "menu/menu.hpp"
+#include "sdk/interfaces/c_engine_client.hpp"
 #include "sdk/structs/c_move_data.hpp"
 #include "sdk/portal.hpp"
 #include "util/input/input.hpp"
 #include <cmath>
+#include <Windows.h>
 
 // vector helpers (vec3_t / ang_t have no arithmetic operators)
 static inline vec3_t vec_mul(const vec3_t& v, float s) {
     return { v.x * s, v.y * s, v.z * s };
+}
+
+// returns true when movement bindings (B/R/Z) should be allowed to fire
+bool can_use_movement_bindings() {
+    // NeverLuck menu must be closed
+    if (menu::opened)
+        return false;
+
+    if (!portal::engine_client)
+        return false;
+
+    // game must not be paused
+    if (portal::engine_client->is_paused())
+        return false;
+
+    // console / chat must not be open
+    if (portal::engine_client->is_console_visible())
+        return false;
+
+    // game window must be in foreground
+    HWND foreground = GetForegroundWindow();
+    if (!foreground)
+        return false;
+
+    static HWND game_window = FindWindowA("Valve001", nullptr);
+    if (game_window && foreground != game_window)
+        return false;
+
+    return true;
 }
 
 namespace hack::features::misc {
@@ -36,6 +68,9 @@ namespace hack::features::misc {
     // air dash create-move part: detect key press and store dash intent
     void air_dash(c_usercmd* cmd) {
         if (!opts::air_dash_enabled)
+            return;
+
+        if (!can_use_movement_bindings())
             return;
 
         if (!portal::players::local.get())

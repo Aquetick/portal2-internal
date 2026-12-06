@@ -43,4 +43,30 @@ public:
         if (fn)
             fn(this, angles);
     }
+
+    // VEngineClient::IsPaused — index 91 on Source 2013 builds, SEH guarded.
+    bool is_paused() {
+        using fn_t = bool(__thiscall*)(void*);
+        auto fn = util::mem::virtual_function<fn_t>(this, 91);
+        if (!fn)
+            return false;
+        __try {
+            return fn(this);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            return false;
+        }
+    }
+
+    // VEngineClient::IsConsoleVisible — index 95 on Source 2013 builds, SEH guarded.
+    bool is_console_visible() {
+        using fn_t = bool(__thiscall*)(void*);
+        auto fn = util::mem::virtual_function<fn_t>(this, 95);
+        if (!fn)
+            return false;
+        __try {
+            return fn(this);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            return false;
+        }
+    }
 };
