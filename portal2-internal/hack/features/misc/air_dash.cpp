@@ -13,31 +13,6 @@ static inline vec3_t vec_mul(const vec3_t& v, float s) {
     return { v.x * s, v.y * s, v.z * s };
 }
 
-// returns true when movement bindings (B/R/Z) should be allowed to fire
-bool can_use_movement_bindings() {
-    if (!portal::engine_client)
-        return false;
-
-    // game must not be paused
-    if (portal::engine_client->is_paused())
-        return false;
-
-    // console / chat must not be open
-    if (portal::engine_client->is_console_visible())
-        return false;
-
-    // game window must be in foreground
-    HWND foreground = GetForegroundWindow();
-    if (!foreground)
-        return false;
-
-    static HWND game_window = FindWindowA("Valve001", nullptr);
-    if (game_window && foreground != game_window)
-        return false;
-
-    return true;
-}
-
 namespace hack::features::misc {
     // air dash state (shared between create_move and ProcessMovement)
     namespace air_dash_state {

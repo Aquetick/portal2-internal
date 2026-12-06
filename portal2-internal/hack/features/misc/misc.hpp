@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <Windows.h>
 
 namespace hack::features::misc {
     // callbacks
@@ -29,7 +30,29 @@ namespace hack::features::misc {
     void forward_boost_apply(c_move_data* move);
     void backward_boost_apply(c_move_data* move);
     // returns true when movement bindings (B/R/Z) should be allowed to fire
-    bool can_use_movement_bindings();
+    inline bool can_use_movement_bindings() {
+        if (!portal::engine_client)
+            return false;
+
+        // game must not be paused
+        if (portal::engine_client->is_paused())
+            return false;
+
+        // console / chat must not be open
+        if (portal::engine_client->is_console_visible())
+            return false;
+
+        // game window must be in foreground
+        HWND foreground = GetForegroundWindow();
+        if (!foreground)
+            return false;
+
+        static HWND game_window = FindWindowA("Valve001", nullptr);
+        if (game_window && foreground != game_window)
+            return false;
+
+        return true;
+    }
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();
