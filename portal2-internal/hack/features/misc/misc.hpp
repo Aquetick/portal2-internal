@@ -34,14 +34,6 @@ namespace hack::features::misc {
         if (!portal::engine_client)
             return false;
 
-        // game must not be paused
-        if (portal::engine_client->is_paused())
-            return false;
-
-        // console / chat must not be open
-        if (portal::engine_client->is_console_visible())
-            return false;
-
         // game window must be in foreground
         HWND foreground = GetForegroundWindow();
         if (!foreground)
