@@ -99,6 +99,7 @@ namespace hack::menu {
         constexpr const char* icon_eye = "\xEF\x81\xAE";
         constexpr const char* icon_sliders = "\xEF\x87\x9E";
         constexpr const char* icon_gear = "\xEF\x80\x93";
+        constexpr const char* icon_rocket = "\xEF\x85\xB5";
         constexpr const char* icon_save = "\xEF\x83\x87";
         constexpr const char* icon_chevron = "\xEF\x81\xB8";
         constexpr const char* icon_palette = "\xEF\x94\xBF";
@@ -116,6 +117,7 @@ namespace hack::menu {
             portals,
             visuals,
             misc,
+            boost,
             config,
             count
         };
@@ -758,22 +760,6 @@ namespace hack::menu {
             info_row(d, c, kCol2W, 10, "Mode", "dash in view direction");
             info_row(d, c, kCol2W, 11, "Usage", "single tap");
 
-            card(d, e, ImVec2(kCol1W, kCardH), "FORWARD BOOST");
-            toggle_row(d, e, kCol1W, 0, "forward_boost_enabled", "Enabled", &opts::forward_boost_enabled);
-            key_row(d, e, kCol1W, 1, "forward_boost_key", "Boost key", &opts::forward_boost_key);
-            slider_row(d, e, kCol1W, 2, "forward_boost_impulse", "Boost impulse", &opts::forward_boost_impulse, 0.f, 2000.f, "%.0f");
-            int_slider_row(d, e, kCol1W, 3, "forward_boost_cooldown", "Cooldown (ticks)", &opts::forward_boost_cooldown_ticks, 0, 30);
-            info_row(d, e, kCol1W, 4, "Mode", "horizontal forward (R)");
-            info_row(d, e, kCol1W, 5, "Usage", "single tap");
-
-            card(d, e, ImVec2(kCol1W, kCardH), "BACKWARD BOOST");
-            toggle_row(d, e, kCol1W, 6, "backward_boost_enabled", "Enabled", &opts::backward_boost_enabled);
-            key_row(d, e, kCol1W, 7, "backward_boost_key", "Boost key", &opts::backward_boost_key);
-            slider_row(d, e, kCol1W, 8, "backward_boost_impulse", "Boost impulse", &opts::backward_boost_impulse, 0.f, 2000.f, "%.0f");
-            int_slider_row(d, e, kCol1W, 9, "backward_boost_cooldown", "Cooldown (ticks)", &opts::backward_boost_cooldown_ticks, 0, 30);
-            info_row(d, e, kCol1W, 10, "Mode", "horizontal backward (Z)");
-            info_row(d, e, kCol1W, 11, "Usage", "single tap");
-
             card(d, f, ImVec2(kCol2W, kCardH), "SESSION");
             if (action_row(d, f, kCol2W, 0, "session_save", "Save config", "SAVE"))
                 cfg::save("config");
@@ -788,6 +774,32 @@ namespace hack::menu {
                 cfg::sync_rainbow();
             info_row(d, f, kCol2W, 4, "Menu key", "INSERT / F2");
             info_row(d, f, kCol2W, 5, "Unload", "DELETE");
+        }
+
+        void page_boost(ImDrawList* d, ImVec2 b) {
+            const ImVec2 a = b + ImVec2(kCol1X, kTopY);
+            const ImVec2 c = b + ImVec2(kCol2X, kTopY);
+            const ImVec2 e = b + ImVec2(kCol1X, kBottomY);
+            const ImVec2 f = b + ImVec2(kCol2X, kBottomY);
+
+            card(d, a, ImVec2(kCol1W, kCardH), "FORWARD BOOST");
+            toggle_row(d, a, kCol1W, 0, "forward_boost_enabled", "Enabled", &opts::forward_boost_enabled);
+            key_row(d, a, kCol1W, 1, "forward_boost_key", "Boost key", &opts::forward_boost_key);
+            slider_row(d, a, kCol1W, 2, "forward_boost_impulse", "Boost impulse", &opts::forward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, a, kCol1W, 3, "forward_boost_cooldown", "Cooldown (ticks)", &opts::forward_boost_cooldown_ticks, 0, 30);
+            info_row(d, a, kCol1W, 4, "Mode", "horizontal forward (R)");
+            info_row(d, a, kCol1W, 5, "Usage", "single tap");
+
+            card(d, c, ImVec2(kCol2W, kCardH), "BACKWARD BOOST");
+            toggle_row(d, c, kCol2W, 0, "backward_boost_enabled", "Enabled", &opts::backward_boost_enabled);
+            key_row(d, c, kCol2W, 1, "backward_boost_key", "Boost key", &opts::backward_boost_key);
+            slider_row(d, c, kCol2W, 2, "backward_boost_impulse", "Boost impulse", &opts::backward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, c, kCol2W, 3, "backward_boost_cooldown", "Cooldown (ticks)", &opts::backward_boost_cooldown_ticks, 0, 30);
+            info_row(d, c, kCol2W, 4, "Mode", "horizontal backward (Z)");
+            info_row(d, c, kCol2W, 5, "Usage", "single tap");
+
+            info_row(d, a, kCol1W, 6, "Description", "Impulse strictly forward along camera view (horizontal only)");
+            info_row(d, c, kCol2W, 6, "Description", "Impulse strictly backward along camera view (horizontal only)");
         }
 
         void page_config(ImDrawList* d, ImVec2 b) {
@@ -849,6 +861,7 @@ namespace hack::menu {
             case page_t::portals: return "Portals";
             case page_t::visuals: return "Visuals";
             case page_t::misc: return "Miscellaneous";
+            case page_t::boost: return "Boost";
             case page_t::config: return "Config";
             default: return "";
             }
@@ -901,18 +914,19 @@ namespace hack::menu {
             text(d, base + ImVec2(16.f, 169.f), col_text_faint, "COMMON", kTextCaption);
             nav(d, base, 2, icon_eye, "Visuals", 190.f, page_t::visuals);
             nav(d, base, 3, icon_sliders, "Miscellaneous", 226.f, page_t::misc);
-            nav(d, base, 4, icon_gear, "Config", 262.f, page_t::config);
+            nav(d, base, 4, icon_rocket, "Boost", 262.f, page_t::boost);
+            nav(d, base, 5, icon_gear, "Config", 298.f, page_t::config);
 
-            text(d, base + ImVec2(16.f, 312.f), col_text_faint, "STATUS", kTextCaption);
+            text(d, base + ImVec2(16.f, 328.f), col_text_faint, "STATUS", kTextCaption);
             const auto status = [&](float y, const char* label, bool on) {
                 d->AddCircleFilled(base + ImVec2(20.f, y + 9.f), 3.f, on ? col_ok : col_text_faint);
                 text_y(d, base.x + 31.f, base.y + y, 18.f, on ? col_text_muted : col_text_faint, label, kTextSmall);
                 text_right(d, base.x + 147.f, base.y + y, 18.f, on ? col_text : col_text_faint, on ? "on" : "off", kTextSmall);
             };
-            status(330.f, "Bunny hop", opts::bhop);
-            status(352.f, "Auto strafer", opts::autostrafer);
-            status(374.f, "Any surface", opts::portal_any_surface);
-            status(396.f, "Trails", opts::trails);
+            status(346.f, "Bunny hop", opts::bhop);
+            status(368.f, "Auto strafer", opts::autostrafer);
+            status(390.f, "Any surface", opts::portal_any_surface);
+            status(412.f, "Trails", opts::trails);
 
             const ImVec2 account = base + ImVec2(7.f, 531.f);
             d->AddRectFilled(account, account + ImVec2(140.f, 38.f), IM_COL32(20, 24, 33, 255), 6.f);
@@ -1038,6 +1052,7 @@ namespace hack::menu {
             case page_t::portals: page_portals(d, b); break;
             case page_t::visuals: page_visuals(d, b); break;
             case page_t::misc: page_misc(d, b); break;
+            case page_t::boost: page_boost(d, b); break;
             case page_t::config: page_config(d, b); break;
             default: break;
             }
