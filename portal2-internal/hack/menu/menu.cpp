@@ -748,6 +748,22 @@ namespace hack::menu {
             info_row(d, c, kCol2W, 4, "Mode", "dash in view direction");
             info_row(d, c, kCol2W, 5, "Usage", "single tap");
 
+            card(d, c, ImVec2(kCol2W, kCardH), "FORWARD BOOST");
+            toggle_row(d, c, kCol2W, 6, "forward_boost_enabled", "Enabled", &opts::forward_boost_enabled);
+            key_row(d, c, kCol2W, 7, "forward_boost_key", "Boost key", &opts::forward_boost_key);
+            slider_row(d, c, kCol2W, 8, "forward_boost_impulse", "Boost impulse", &opts::forward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, c, kCol2W, 9, "forward_boost_cooldown", "Cooldown (ticks)", &opts::forward_boost_cooldown_ticks, 0, 30);
+            info_row(d, c, kCol2W, 10, "Mode", "horizontal forward (R)");
+            info_row(d, c, kCol2W, 11, "Usage", "single tap");
+
+            card(d, c, ImVec2(kCol2W, kCardH), "BACKWARD BOOST");
+            toggle_row(d, c, kCol2W, 12, "backward_boost_enabled", "Enabled", &opts::backward_boost_enabled);
+            key_row(d, c, kCol2W, 13, "backward_boost_key", "Boost key", &opts::backward_boost_key);
+            slider_row(d, c, kCol2W, 14, "backward_boost_impulse", "Boost impulse", &opts::backward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, c, kCol2W, 15, "backward_boost_cooldown", "Cooldown (ticks)", &opts::backward_boost_cooldown_ticks, 0, 30);
+            info_row(d, c, kCol2W, 16, "Mode", "horizontal backward (Z)");
+            info_row(d, c, kCol2W, 17, "Usage", "single tap");
+
             card(d, e, ImVec2(kCol1W, kCardH), "PRACTICE");
             key_row(d, e, kCol1W, 0, "quicksave_key", "Quick save key", &opts::quicksave_key);
             key_row(d, e, kCol1W, 1, "quickload_key", "Quick load key", &opts::quickload_key);

@@ -23,6 +23,11 @@ namespace hack::features::misc {
     // air dash — dash in view direction on key press (create-move)
     void air_dash(c_usercmd* cmd);
     void air_dash_apply(c_move_data* move);
+    // directional boost — horizontal impulse in/opposite to view direction (create-move)
+    void forward_boost(c_usercmd* cmd);
+    void backward_boost(c_usercmd* cmd);
+    void forward_boost_apply(c_move_data* move);
+    void backward_boost_apply(c_move_data* move);
     // expose zoom state as accessor (defined in customzoom.cpp)
     void custom_zoom();
     bool custom_zoom_zoomed();
@@ -66,6 +71,8 @@ namespace hack::features::misc {
         edge_jump(cmd);
         jump_tracker(cmd);
         air_dash(cmd);
+        forward_boost(cmd);
+        backward_boost(cmd);
         custom_zoom();
         quick_points();
         render_tweaks();

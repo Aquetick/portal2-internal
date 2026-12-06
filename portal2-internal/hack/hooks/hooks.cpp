@@ -10,6 +10,8 @@ namespace hack::hooks::hooked {
         // button_glitch_server::apply(move); — disabled due to game crash on StartTouch call
         // noclip_ground(move); — replaced by air_dash (create-move based)
         features::misc::air_dash_apply(move);
+        features::misc::forward_boost_apply(move);
+        features::misc::backward_boost_apply(move);
     }
 
     void __stdcall process_movement_client(void* player, c_move_data* move) {

@@ -84,6 +84,16 @@ namespace hack::cfg {
         push(&opts::air_dash_impulse, "air_dash_impulse");
         push(&opts::air_dash_cooldown_ticks, "air_dash_cooldown_ticks");
 
+        push(&opts::forward_boost_enabled, "forward_boost_enabled");
+        push(&opts::forward_boost_key, "forward_boost_key");
+        push(&opts::forward_boost_impulse, "forward_boost_impulse");
+        push(&opts::forward_boost_cooldown_ticks, "forward_boost_cooldown_ticks");
+
+        push(&opts::backward_boost_enabled, "backward_boost_enabled");
+        push(&opts::backward_boost_key, "backward_boost_key");
+        push(&opts::backward_boost_impulse, "backward_boost_impulse");
+        push(&opts::backward_boost_cooldown_ticks, "backward_boost_cooldown_ticks");
+
         push(&opts::custom_zoom, "misc_custom_zoom");
         push(&opts::custom_zoom_key, "misc_custom_zoom_key");
         push(&opts::custom_zoom_fov, "misc_custom_zoom_fov");

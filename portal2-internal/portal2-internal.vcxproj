@@ -25,6 +25,7 @@
     <ClCompile Include="hack\features\misc\buttonglitch.cpp" />
     <ClCompile Include="hack\features\misc\noclip_ground.cpp" />
     <ClCompile Include="hack\features\misc\air_dash.cpp" />
+    <ClCompile Include="hack\features\misc\directional_boost.cpp" />
     <ClCompile Include="hack\features\misc\speedometer.cpp" />
     <ClCompile Include="hack\features\misc\tweaks.cpp" />
     <ClCompile Include="hack\features\misc\reportal.cpp" />

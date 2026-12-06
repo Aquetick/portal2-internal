@@ -69,6 +69,18 @@ namespace opts {
     inline float air_dash_impulse = 600.f; // dash speed in units/s
     inline int air_dash_cooldown_ticks = 10; // cooldown in ticks (0 = no cooldown)
 
+    // forward boost — horizontal impulse in camera view direction (R), pitch ignored
+    inline bool forward_boost_enabled = false;
+    inline int forward_boost_key = 0x52; // R
+    inline float forward_boost_impulse = 500.f; // units/s
+    inline int forward_boost_cooldown_ticks = 10; // cooldown in ticks (0 = no cooldown)
+
+    // backward boost — horizontal impulse opposite to camera view direction (Z), pitch ignored
+    inline bool backward_boost_enabled = false;
+    inline int backward_boost_key = 0x5A; // Z
+    inline float backward_boost_impulse = 500.f; // units/s
+    inline int backward_boost_cooldown_ticks = 10; // cooldown in ticks (0 = no cooldown)
+
     inline bool custom_zoom = false;
     inline int custom_zoom_key = 0x04; // middle mouse (mouse wheel click)
     inline float custom_zoom_fov = 30.f; // target FOV while zoomed
