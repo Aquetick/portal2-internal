@@ -740,39 +740,39 @@ namespace hack::menu {
             info_row(d, a, kCol1W, 4, "Renderer", "present overlay");
             info_row(d, a, kCol1W, 5, "Toggle", "instant");
 
-            card(d, c, ImVec2(kCol2W, kCardH), "AIR DASH");
-            toggle_row(d, c, kCol2W, 0, "air_dash_enabled", "Enabled", &opts::air_dash_enabled);
-            key_row(d, c, kCol2W, 1, "air_dash_key", "Dash key", &opts::air_dash_key);
-            slider_row(d, c, kCol2W, 2, "air_dash_impulse", "Dash impulse", &opts::air_dash_impulse, 0.f, 2000.f, "%.0f");
-            int_slider_row(d, c, kCol2W, 3, "air_dash_cooldown", "Cooldown (ticks)", &opts::air_dash_cooldown_ticks, 0, 30);
-            info_row(d, c, kCol2W, 4, "Mode", "dash in view direction");
-            info_row(d, c, kCol2W, 5, "Usage", "single tap");
+            card(d, a, ImVec2(kCol1W, kCardH), "PRACTICE");
+            key_row(d, a, kCol1W, 6, "quicksave_key", "Quick save key", &opts::quicksave_key);
+            key_row(d, a, kCol1W, 7, "quickload_key", "Quick load key", &opts::quickload_key);
+            if (action_row(d, a, kCol1W, 8, "save_now", "Save checkpoint", "SAVE", true))
+                portal::engine_client->server_cmd("save quick");
+            if (action_row(d, a, kCol1W, 9, "load_now", "Load checkpoint", "LOAD"))
+                portal::engine_client->server_cmd("load quick");
+            info_row(d, a, kCol1W, 10, "Command", "save quick");
+            info_row(d, a, kCol1W, 11, "Command", "load quick");
 
-            card(d, c, ImVec2(kCol2W, kCardH), "FORWARD BOOST");
-            toggle_row(d, c, kCol2W, 6, "forward_boost_enabled", "Enabled", &opts::forward_boost_enabled);
-            key_row(d, c, kCol2W, 7, "forward_boost_key", "Boost key", &opts::forward_boost_key);
-            slider_row(d, c, kCol2W, 8, "forward_boost_impulse", "Boost impulse", &opts::forward_boost_impulse, 0.f, 2000.f, "%.0f");
-            int_slider_row(d, c, kCol2W, 9, "forward_boost_cooldown", "Cooldown (ticks)", &opts::forward_boost_cooldown_ticks, 0, 30);
-            info_row(d, c, kCol2W, 10, "Mode", "horizontal forward (R)");
+            card(d, c, ImVec2(kCol2W, kCardH), "AIR DASH");
+            toggle_row(d, c, kCol2W, 6, "air_dash_enabled", "Enabled", &opts::air_dash_enabled);
+            key_row(d, c, kCol2W, 7, "air_dash_key", "Dash key", &opts::air_dash_key);
+            slider_row(d, c, kCol2W, 8, "air_dash_impulse", "Dash impulse", &opts::air_dash_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, c, kCol2W, 9, "air_dash_cooldown", "Cooldown (ticks)", &opts::air_dash_cooldown_ticks, 0, 30);
+            info_row(d, c, kCol2W, 10, "Mode", "dash in view direction");
             info_row(d, c, kCol2W, 11, "Usage", "single tap");
 
-            card(d, c, ImVec2(kCol2W, kCardH), "BACKWARD BOOST");
-            toggle_row(d, c, kCol2W, 12, "backward_boost_enabled", "Enabled", &opts::backward_boost_enabled);
-            key_row(d, c, kCol2W, 13, "backward_boost_key", "Boost key", &opts::backward_boost_key);
-            slider_row(d, c, kCol2W, 14, "backward_boost_impulse", "Boost impulse", &opts::backward_boost_impulse, 0.f, 2000.f, "%.0f");
-            int_slider_row(d, c, kCol2W, 15, "backward_boost_cooldown", "Cooldown (ticks)", &opts::backward_boost_cooldown_ticks, 0, 30);
-            info_row(d, c, kCol2W, 16, "Mode", "horizontal backward (Z)");
-            info_row(d, c, kCol2W, 17, "Usage", "single tap");
+            card(d, e, ImVec2(kCol1W, kCardH), "FORWARD BOOST");
+            toggle_row(d, e, kCol1W, 0, "forward_boost_enabled", "Enabled", &opts::forward_boost_enabled);
+            key_row(d, e, kCol1W, 1, "forward_boost_key", "Boost key", &opts::forward_boost_key);
+            slider_row(d, e, kCol1W, 2, "forward_boost_impulse", "Boost impulse", &opts::forward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, e, kCol1W, 3, "forward_boost_cooldown", "Cooldown (ticks)", &opts::forward_boost_cooldown_ticks, 0, 30);
+            info_row(d, e, kCol1W, 4, "Mode", "horizontal forward (R)");
+            info_row(d, e, kCol1W, 5, "Usage", "single tap");
 
-            card(d, e, ImVec2(kCol1W, kCardH), "PRACTICE");
-            key_row(d, e, kCol1W, 0, "quicksave_key", "Quick save key", &opts::quicksave_key);
-            key_row(d, e, kCol1W, 1, "quickload_key", "Quick load key", &opts::quickload_key);
-            if (action_row(d, e, kCol1W, 2, "save_now", "Save checkpoint", "SAVE", true))
-                portal::engine_client->server_cmd("save quick");
-            if (action_row(d, e, kCol1W, 3, "load_now", "Load checkpoint", "LOAD"))
-                portal::engine_client->server_cmd("load quick");
-            info_row(d, e, kCol1W, 4, "Command", "save quick");
-            info_row(d, e, kCol1W, 5, "Command", "load quick");
+            card(d, e, ImVec2(kCol1W, kCardH), "BACKWARD BOOST");
+            toggle_row(d, e, kCol1W, 6, "backward_boost_enabled", "Enabled", &opts::backward_boost_enabled);
+            key_row(d, e, kCol1W, 7, "backward_boost_key", "Boost key", &opts::backward_boost_key);
+            slider_row(d, e, kCol1W, 8, "backward_boost_impulse", "Boost impulse", &opts::backward_boost_impulse, 0.f, 2000.f, "%.0f");
+            int_slider_row(d, e, kCol1W, 9, "backward_boost_cooldown", "Cooldown (ticks)", &opts::backward_boost_cooldown_ticks, 0, 30);
+            info_row(d, e, kCol1W, 10, "Mode", "horizontal backward (Z)");
+            info_row(d, e, kCol1W, 11, "Usage", "single tap");
 
             card(d, f, ImVec2(kCol2W, kCardH), "SESSION");
             if (action_row(d, f, kCol2W, 0, "session_save", "Save config", "SAVE"))
