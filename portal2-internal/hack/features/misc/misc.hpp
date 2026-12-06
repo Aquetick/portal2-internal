@@ -43,10 +43,21 @@ namespace hack::features::misc {
         if (game_window && foreground != game_window)
             return false;
 
-        // console must not be visible
+        // check console visibility via cvar con_visible
         if (auto* con_visible = portal::cvar->find_convar("con_visible")) {
-            if (con_visible->m_int_value > 0)
+            if (con_visible->m_int_value > 0 || con_visible->m_float_value > 0.f)
                 return false;
+        }
+
+        // check console visibility via engine client vtable index 94 (alternative)
+        using is_console_visible_t = bool(__thiscall*)(void*);
+        auto fn = util::mem::virtual_function<is_console_visible_t>(portal::engine_client, 94);
+        if (fn) {
+            __try {
+                if (fn(portal::engine_client))
+                    return false;
+            } __except (EXCEPTION_EXECUTE_HANDLER) {
+            }
         }
 
         return true;
