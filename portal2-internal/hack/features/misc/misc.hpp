@@ -31,7 +31,7 @@ namespace hack::features::misc {
     void backward_boost_apply(c_move_data* move);
     // returns true when movement bindings (B/R/Z) should be allowed to fire
     inline bool can_use_movement_bindings() {
-        if (!portal::engine_client || !portal::surface)
+        if (!portal::engine_client || !portal::cvar)
             return false;
 
         // game window must be in foreground
@@ -43,17 +43,11 @@ namespace hack::features::misc {
         if (game_window && foreground != game_window)
             return false;
 
-        // console / chat must not be visible: check con_visible cvar
-        if (portal::cvar) {
-            if (auto* con_visible = portal::cvar->find_convar("con_visible")) {
-                if (con_visible->m_int_value > 0 || con_visible->m_float_value > 0.f)
-                    return false;
-            }
+        // console must not be visible: check con_visible cvar
+        if (auto* con_visible = portal::cvar->find_convar("con_visible")) {
+            if (con_visible->m_int_value > 0 || con_visible->m_float_value > 0.f)
+                return false;
         }
-
-        // mouse cursor visible means chat/console/overlay is open
-        if (portal::surface->is_cursor_visible())
-            return false;
 
         return true;
     }
