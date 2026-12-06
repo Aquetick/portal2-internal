@@ -1,7 +1,6 @@
 #include "misc.hpp"
 
 #include "hack/cfg/opts.hpp"
-#include "hack/menu/menu.hpp"
 #include "sdk/interfaces/c_engine_client.hpp"
 #include "sdk/structs/c_move_data.hpp"
 #include "sdk/portal.hpp"

@@ -1,7 +1,6 @@
 #include "misc.hpp"
 
 #include "hack/cfg/opts.hpp"
-#include "hack/menu/menu.hpp"
 #include "sdk/interfaces/c_engine_client.hpp"
 #include "sdk/structs/c_move_data.hpp"
 #include "sdk/portal.hpp"
@@ -16,10 +15,6 @@ static inline vec3_t vec_mul(const vec3_t& v, float s) {
 
 // returns true when movement bindings (B/R/Z) should be allowed to fire
 bool can_use_movement_bindings() {
-    // NeverLuck menu must be closed
-    if (menu::opened)
-        return false;
-
     if (!portal::engine_client)
         return false;
 
