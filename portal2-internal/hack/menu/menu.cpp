@@ -257,6 +257,7 @@ namespace hack::menu {
             case VK_ESCAPE: return "Escape";
             case VK_RETURN: return "Enter";
             case VK_BACK: return "Backspace";
+            case VK_CAPITAL: return "Caps Lock";
             case VK_UP: return "Up";
             case VK_DOWN: return "Down";
             case VK_LEFT: return "Left";
