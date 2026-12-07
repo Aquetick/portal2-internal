@@ -62,15 +62,6 @@ namespace util::input {
     }
 
     unsigned long __stdcall wndproc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
-        for (auto i = 0; i < 256; i++) {
-            auto& key = m_keys[i];
-
-            if (key.m_state != e_button_state::pressed)
-                continue;
-
-            key.m_state = e_button_state::held;
-        }
-
         // keep a real arrow cursor over the game while the menu is open; the
         // engine otherwise hides it as part of its mouse-capture handling
         if (hack::menu::opened && msg == WM_SETCURSOR && LOWORD(lparam) == HTCLIENT) {
